@@ -23,6 +23,7 @@ export interface MealPerceptionResult {
   notes: string | null;
   used_gemini: boolean;
   failed: boolean;
+  error_code?: 'VISION_NOT_CONFIGURED' | 'VISION_FAILED';
   model_name: string;
   prompt_version: string;
   temperature: number;
@@ -40,6 +41,7 @@ export interface VesselCalibrationVisionResult {
   confidence: number;
   notes: string;
   model_name: string;
+  error_code?: 'VISION_NOT_CONFIGURED' | 'NO_CHECKERBOARD' | 'VISION_FAILED';
 }
 
 let cachedExtractPrompt: string | null = null;
@@ -190,7 +192,12 @@ export async function analyzeMealImage(
                     ? Math.max(10, Math.min(1500, Number(it.grams_estimate)))
                     : null,
                 occlusion: occ === 'partial' || occ === 'heavy' ? occ : 'none',
-                confidence: Math.max(0.1, Math.min(1.0, Number(it.confidence) || 0.8)),
+                confidence: (() => {
+                  const raw = Number(it.confidence);
+                  return it.confidence !== null && it.confidence !== undefined && Number.isFinite(raw)
+                    ? Math.max(0.0, Math.min(1.0, raw))
+                    : 0.8;
+                })(),
               };
             });
 
@@ -230,6 +237,7 @@ export async function analyzeMealImage(
       notes: 'Vision model could not parse dishes after retry.',
       used_gemini: true,
       failed: true,
+      error_code: 'VISION_FAILED',
       model_name: modelName,
       prompt_version: EXTRACT_PROMPT_VERSION,
       temperature: 0.0,
@@ -239,103 +247,20 @@ export async function analyzeMealImage(
     };
   }
 
-  // Offline / no-key preview fallback (clearly marked used_gemini: false in model_runs)
-  const slotFallbacks: Record<string, PerceivedDish[]> = {
-    breakfast: [
-      {
-        dish_label: 'idli',
-        ingredient_guess: ['rice', 'urad dal'],
-        vessel_archetype: 'slice_piece',
-        unit_count: 3,
-        grams_estimate: 150,
-        occlusion: 'none',
-        confidence: 0.88,
-      },
-      {
-        dish_label: 'sambar',
-        ingredient_guess: ['toor dal', 'tamarind', 'vegetables'],
-        vessel_archetype: 'small_bowl',
-        unit_count: 1,
-        grams_estimate: 150,
-        occlusion: 'none',
-        confidence: 0.85,
-      },
-    ],
-    dinner: [
-      {
-        dish_label: 'rajma',
-        ingredient_guess: ['kidney beans', 'tomato', 'spices'],
-        vessel_archetype: 'small_bowl',
-        unit_count: 1,
-        grams_estimate: 180,
-        occlusion: 'none',
-        confidence: 0.87,
-      },
-      {
-        dish_label: 'roti',
-        ingredient_guess: ['whole wheat flour'],
-        vessel_archetype: 'slice_piece',
-        unit_count: 2,
-        grams_estimate: 70,
-        occlusion: 'none',
-        confidence: 0.91,
-      },
-    ],
-    snack: [
-      {
-        dish_label: 'oatmeal',
-        ingredient_guess: ['oats', 'milk'],
-        vessel_archetype: 'standard_bowl',
-        unit_count: 1,
-        grams_estimate: 200,
-        occlusion: 'none',
-        confidence: 0.84,
-      },
-    ],
-    lunch: [
-      {
-        dish_label: 'dal makhani',
-        ingredient_guess: ['black lentils', 'butter', 'cream'],
-        vessel_archetype: 'small_bowl',
-        unit_count: 1,
-        grams_estimate: 160,
-        occlusion: 'none',
-        confidence: 0.89,
-      },
-      {
-        dish_label: 'roti',
-        ingredient_guess: ['whole wheat flour'],
-        vessel_archetype: 'slice_piece',
-        unit_count: 2,
-        grams_estimate: 70,
-        occlusion: 'none',
-        confidence: 0.92,
-      },
-      {
-        dish_label: 'palak paneer',
-        ingredient_guess: ['spinach', 'paneer'],
-        vessel_archetype: 'small_bowl',
-        unit_count: 1,
-        grams_estimate: 130,
-        occlusion: 'none',
-        confidence: 0.85,
-      },
-    ],
-  };
-
   return {
-    plate_type: mealSlot === 'lunch' ? 'thali' : 'single_plate',
-    items: slotFallbacks[mealSlot] ?? slotFallbacks.lunch,
-    scene_anchors_detected: ['plate_rim'],
-    notes: 'Offline fallback (GEMINI_API_KEY not configured)',
+    plate_type: 'unclear',
+    items: [],
+    scene_anchors_detected: [],
+    notes: 'GEMINI_API_KEY is not configured. Set a real key in .env to analyze meal photos.',
     used_gemini: false,
-    failed: false,
-    model_name: 'offline-deterministic-fallback',
+    failed: true,
+    error_code: 'VISION_NOT_CONFIGURED',
+    model_name: modelName,
     prompt_version: EXTRACT_PROMPT_VERSION,
     temperature: 0.0,
     k_samples: 1,
     latency_ms: Date.now() - startedAt,
-    raw_responses: [{ fallback: true, mealSlot }],
+    raw_responses: [],
   };
 }
 
@@ -361,9 +286,10 @@ export async function calibrateVesselPhoto(params: {
       rim_detected: false,
       measured_rim_diameter_cm: null,
       measured_depth_cm: null,
-      confidence: params.angleIndex >= 3 ? 0.86 : 0.78,
-      notes: 'Offline mode: saved nominal bowl dimensions retained (set GEMINI_API_KEY for optical measurement).',
-      model_name: 'offline-fallback',
+      confidence: 0,
+      notes: 'Optical bowl calibration requires GEMINI_API_KEY in .env.',
+      model_name: modelName,
+      error_code: 'VISION_NOT_CONFIGURED',
     };
   }
 
@@ -436,10 +362,12 @@ export async function calibrateVesselPhoto(params: {
           ? Number(parsed.measured_depth_cm)
           : null;
 
+      const checkerboardDetected = Boolean(parsed.checkerboard_detected);
+      const rimDetected = Boolean(parsed.rim_detected);
       return {
         used_gemini: true,
-        checkerboard_detected: Boolean(parsed.checkerboard_detected),
-        rim_detected: Boolean(parsed.rim_detected),
+        checkerboard_detected: checkerboardDetected,
+        rim_detected: rimDetected,
         measured_rim_diameter_cm:
           rawRim !== null && Number.isFinite(rawRim) && rawRim >= 4.0 && rawRim <= 45.0
             ? Math.round(rawRim * 10) / 10
@@ -448,9 +376,15 @@ export async function calibrateVesselPhoto(params: {
           rawDepth !== null && Number.isFinite(rawDepth) && rawDepth >= 0.5 && rawDepth <= 30.0
             ? Math.round(rawDepth * 10) / 10
             : null,
-        confidence: Math.max(0.3, Math.min(0.98, Number(parsed.confidence) || 0.85)),
+        confidence: (() => {
+          const raw = Number(parsed.confidence);
+          return parsed.confidence !== null && parsed.confidence !== undefined && Number.isFinite(raw)
+            ? Math.max(0.0, Math.min(0.98, raw))
+            : 0.85;
+        })(),
         notes: String(parsed.notes || 'Optical calibration completed.'),
         model_name: modelName,
+        error_code: checkerboardDetected && rimDetected ? undefined : 'NO_CHECKERBOARD',
       };
     }
   } catch (err) {
@@ -463,8 +397,9 @@ export async function calibrateVesselPhoto(params: {
     rim_detected: false,
     measured_rim_diameter_cm: null,
     measured_depth_cm: null,
-    confidence: 0.72,
-    notes: 'Could not cleanly extract checkerboard scale from image; kept saved dimensions.',
+    confidence: 0,
+    notes: 'Could not cleanly extract checkerboard scale from image; place bowl beside the A4 sheet and retake.',
     model_name: modelName,
+    error_code: 'VISION_FAILED',
   };
 }

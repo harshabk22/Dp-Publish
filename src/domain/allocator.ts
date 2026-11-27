@@ -19,7 +19,14 @@ export const MIN_V_HISTORY_SAMPLES = 15;
 /**
  * Computes the logical budget date using a 02:00 local-time reset boundary (§6.3).
  */
-export function getBudgetDate(now: Date = new Date()): string {
+export function getBudgetDate(now: Date = new Date(), offsetMinutes?: number | null): string {
+  if (offsetMinutes !== null && offsetMinutes !== undefined && Number.isFinite(offsetMinutes)) {
+    const shiftedUtc = new Date(now.getTime() + (offsetMinutes - 120) * 60 * 1000);
+    const y = shiftedUtc.getUTCFullYear();
+    const m = String(shiftedUtc.getUTCMonth() + 1).padStart(2, '0');
+    const d = String(shiftedUtc.getUTCDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
   const shifted = new Date(now.getTime() - 2 * 60 * 60 * 1000);
   const y = shifted.getFullYear();
   const m = String(shifted.getMonth() + 1).padStart(2, '0');
@@ -61,6 +68,8 @@ const COUNTABLE_UNITS = new Set([
   'standard_bowl',
   'entree_bowl',
   'cup_mug',
+  'tablespoon',
+  'teaspoon',
 ]);
 
 const OILY_KEYWORDS = [

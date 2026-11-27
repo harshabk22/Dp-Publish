@@ -8,6 +8,9 @@ dist/
 !.env.example
 *.pem
 *.key
+*.jks
+*.keystore
+keystore.properties
 
 # SQLite Database & User Media Uploads
 *.db
@@ -20,6 +23,9 @@ data/uploads/
 
 # Test & IDE Files
 .playwright-cli/
+__pycache__/
+*.pyc
+*.pyo
 .DS_Store
 **/.DS_Store
 .idea/

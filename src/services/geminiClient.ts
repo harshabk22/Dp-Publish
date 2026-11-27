@@ -1,6 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
 
-export const DEFAULT_GEMINI_MODEL = 'gemini-4-hydrogen';
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 export function getGeminiModelName(): string {
   const configured = process.env.GEMINI_MODEL?.trim();
@@ -27,9 +27,7 @@ export function getGeminiClient(): GoogleGenAI | null {
   cachedClient = new GoogleGenAI({
     apiKey,
     httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
+      timeout: 15_000,
     },
   });
   return cachedClient;

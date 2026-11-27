@@ -129,7 +129,10 @@
   </script>
 
   <link rel="stylesheet" href="/static/style.css"/>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2240%22 fill=%22%23006948%22/></svg>">
+  <link rel="manifest" href="/manifest.json"/>
+  <meta name="theme-color" content="#006948"/>
+  <link rel="apple-touch-icon" href="/icon-192.png"/>
+  <link rel="icon" href="/icon-192.png" type="image/png"/>
 </head>
 
 <body class="bg-surface font-sans text-body-md text-on-surface antialiased">
@@ -145,7 +148,6 @@
         </div>
         <div class="flex flex-col min-w-0 flex-1" id="header-text-container">
           <span class="text-[18px] text-on-surface leading-tight font-bold tracking-[-0.02em] truncate" id="header-title">MessMate</span>
-          <span class="hidden text-[11px] text-on-surface-variant leading-tight truncate" id="header-subtitle"></span>
         </div>
       </div>
 
@@ -262,6 +264,47 @@
         </div>
       </div>
 
+      <!-- Quiet Health & Plate Check Card (WHO / ICMR-NIN 2024 Guidance) -->
+      <details id="health-plate-card" class="bg-white rounded-2xl border border-outline-variant/35 p-3.5 group">
+        <summary class="flex items-center justify-between gap-2 cursor-pointer list-none">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-[13px] font-semibold text-on-surface">Health &amp; Plate Check</span>
+            <span id="health-plate-summary" class="text-[12px] text-on-surface-variant truncate tabular-nums">Fruits &amp; veg 0/400g</span>
+          </div>
+          <span class="text-[12px] text-primary font-medium shrink-0">Details</span>
+        </summary>
+        <div class="grid grid-cols-2 gap-2.5 pt-3 mt-2.5 border-t border-outline-variant/30 text-[12px] tabular-nums">
+          <div class="bg-surface-container-low rounded-xl p-2.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-on-surface-variant font-medium">Fruits &amp; Veg</span>
+              <span class="text-on-surface font-semibold" id="dash-produce-val">0/400g</span>
+            </div>
+            <span class="text-[11px] text-outline block mt-0.5" id="dash-produce-sub">WHO min · 500g plate</span>
+          </div>
+          <div class="bg-surface-container-low rounded-xl p-2.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-on-surface-variant font-medium">Sodium</span>
+              <span class="text-on-surface font-semibold" id="dash-sodium-val">0/2000mg</span>
+            </div>
+            <span class="text-[11px] text-outline block mt-0.5" id="dash-sodium-sub">Salt estimate (&lt;5g salt)</span>
+          </div>
+          <div class="bg-surface-container-low rounded-xl p-2.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-on-surface-variant font-medium">Sat. Fat</span>
+              <span class="text-on-surface font-semibold" id="dash-satfat-val">0/--g</span>
+            </div>
+            <span class="text-[11px] text-outline block mt-0.5" id="dash-satfat-sub">&lt;10% kcal</span>
+          </div>
+          <div class="bg-surface-container-low rounded-xl p-2.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-on-surface-variant font-medium">Free Sugar</span>
+              <span class="text-on-surface font-semibold" id="dash-freesugar-val">0/--g</span>
+            </div>
+            <span class="text-[11px] text-outline block mt-0.5" id="dash-freesugar-sub">Added sugars (&lt;5–10%)</span>
+          </div>
+        </div>
+      </details>
+
       <!-- Quick Question Card (shown only when needed) -->
       <div id="micro-question-card" class="hidden bg-white rounded-2xl p-4 border border-primary/25 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
@@ -272,7 +315,7 @@
           <button type="button" class="text-[12px] text-on-surface-variant hover:text-on-surface" onclick="dashboardController.dismissQuestion()">Skip</button>
         </div>
         <h4 class="text-[14px] text-on-surface font-medium"></h4>
-        <div class="flex items-center gap-2 flex-wrap"></div>
+        <div id="micro-question-options" class="flex items-center gap-2 flex-wrap"></div>
       </div>
 
       <!-- Today's Meals Grouped List -->
@@ -304,15 +347,6 @@
           </button>
         </div>
       </div>
-
-      <!-- Hidden state elements retained cleanly for JS sync compatibility -->
-      <div class="hidden" aria-hidden="true">
-        <span id="dash-active-vessel-badge"></span>
-        <span id="dash-active-vessel-name"></span>
-        <span id="dash-active-vessel-sub"></span>
-        <span id="dash-active-vessel-status"></span>
-        <span id="dash-active-vessel-vol"></span>
-      </div>
     </section>
 
     <!-- ============================================================== -->
@@ -324,7 +358,7 @@
         <label for="quick-text-meal-input" class="text-[14px] font-semibold text-on-surface block">Type a Meal</label>
         <form class="flex items-center gap-2" onsubmit="event.preventDefault(); captureController.submitTextMeal();">
           <input type="text" id="quick-text-meal-input" placeholder="e.g. 2 rotis and 1 bowl dal" class="flex-1 min-w-0 bg-surface-container-low rounded-xl px-3.5 py-2 text-[14px] text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary"/>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-primary text-on-primary text-[14px] font-semibold shrink-0 whitespace-nowrap">Add</button>
+          <button id="btn-submit-text-meal" type="submit" class="px-4 py-2 rounded-xl bg-primary text-on-primary text-[14px] font-semibold shrink-0 whitespace-nowrap">Add</button>
         </form>
       </div>
 
@@ -356,12 +390,6 @@
           <div id="capture-camera-placeholder" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center px-6 text-white/80 pointer-events-none z-10">
             <span class="material-symbols-outlined text-[40px] mb-1 opacity-80">photo_camera</span>
             <span class="text-[13px] font-medium">Use camera or choose a photo below</span>
-          </div>
-
-          <div class="hidden" aria-hidden="true">
-            <span id="hud-vessel-name"></span>
-            <span id="hud-vessel-status"></span>
-            <span id="hud-pitch-display"></span>
           </div>
 
           <canvas id="capture-canvas" class="hidden"></canvas>
@@ -408,7 +436,7 @@
             <label class="w-full py-2.5 px-3 rounded-full bg-surface-container-low text-on-surface text-[13px] font-medium flex items-center justify-center gap-1.5 cursor-pointer text-center">
               <span class="material-symbols-outlined text-[18px]">photo_library</span>
               <span>Choose Photo</span>
-              <input type="file" id="capture-file-input" accept="image/*" class="hidden" onchange="captureController.handleFileUpload(event)"/>
+              <input type="file" id="capture-file-input" accept="image/*" class="hidden" onclick="captureController.stopCamera()" onchange="captureController.handleFileUpload(event)"/>
             </label>
           </div>
         </div>
@@ -430,12 +458,6 @@
       </button>
 
       <input type="file" id="vessel-calibration-file-input" accept="image/*" class="hidden"/>
-
-      <div class="hidden" aria-hidden="true">
-        <span id="stats-active-vessels"></span>
-        <span id="stats-avg-precision"></span>
-        <span id="stats-pending-vessels"></span>
-      </div>
 
       <div class="flex flex-col gap-2.5" id="vessels-card-list">
         <div class="flex items-center justify-between px-1">
@@ -470,9 +492,6 @@
         <div class="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-surface-container-low flex items-center justify-center">
           <span class="material-symbols-outlined text-outline text-[26px]" id="review-thumbnail-placeholder">restaurant</span>
           <img id="review-meal-thumbnail" class="hidden w-full h-full object-cover" alt="Meal photo"/>
-          <div id="review-vessel-badge" class="hidden">
-            <span id="review-vessel-badge-text"></span>
-          </div>
         </div>
         <div class="flex flex-col min-w-0 flex-1">
           <span class="text-[12px] text-primary font-medium" id="review-status-badge">Ready</span>
@@ -635,7 +654,7 @@
           </div>
           <div>
             <label class="text-[12px] text-on-surface-variant block mb-1">Activity</label>
-            <select id="prof-activity" class="w-full bg-surface-container-low rounded-xl p-2.5 text-[13px] text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary">
+            <select id="prof-activity" class="w-full bg-surface-container-low rounded-xl p-2.5 text-[13px] text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary" onchange="profileController.recalculateBMR()">
               <option value="sedentary">Light / Desk</option>
               <option value="light">Lightly Active</option>
               <option value="moderate">Moderate</option>
@@ -645,7 +664,7 @@
           </div>
           <div>
             <label class="text-[12px] text-on-surface-variant block mb-1">Goal</label>
-            <select id="prof-goal" class="w-full bg-surface-container-low rounded-xl p-2.5 text-[13px] text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary">
+            <select id="prof-goal" class="w-full bg-surface-container-low rounded-xl p-2.5 text-[13px] text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary" onchange="profileController.recalculateBMR()">
               <option value="maintain">Maintain Weight</option>
               <option value="lose">Lose Weight</option>
               <option value="gain">Gain Weight</option>
@@ -678,24 +697,27 @@
             <span class="font-semibold text-on-surface tabular-nums" id="prof-bmr-display">-- kcal</span>
           </div>
           <p class="text-[12px] text-outline" id="prof-bmr-guard-text">Daily goals stay safely above your body's resting energy needs.</p>
-          <span class="hidden" id="prof-bmr-formula"></span>
 
-          <div class="grid grid-cols-4 gap-2 text-center pt-1 tabular-nums">
+          <div class="grid grid-cols-5 gap-1.5 text-center pt-1 tabular-nums">
             <div class="p-2 rounded-xl bg-surface-container-low">
               <span class="text-[11px] text-outline block">Calories</span>
-              <span class="text-[13px] font-semibold text-on-surface" id="prof-goal-kcal">--</span>
+              <span class="text-[12px] font-semibold text-on-surface" id="prof-goal-kcal">--</span>
             </div>
             <div class="p-2 rounded-xl bg-surface-container-low">
               <span class="text-[11px] text-outline block">Protein</span>
-              <span class="text-[13px] font-semibold text-on-surface" id="prof-goal-pro">--</span>
+              <span class="text-[12px] font-semibold text-on-surface" id="prof-goal-pro">--</span>
             </div>
             <div class="p-2 rounded-xl bg-surface-container-low">
               <span class="text-[11px] text-outline block">Carbs</span>
-              <span class="text-[13px] font-semibold text-on-surface" id="prof-goal-carb">--</span>
+              <span class="text-[12px] font-semibold text-on-surface" id="prof-goal-carb">--</span>
             </div>
             <div class="p-2 rounded-xl bg-surface-container-low">
               <span class="text-[11px] text-outline block">Fat</span>
-              <span class="text-[13px] font-semibold text-on-surface" id="prof-goal-fat">--</span>
+              <span class="text-[12px] font-semibold text-on-surface" id="prof-goal-fat">--</span>
+            </div>
+            <div class="p-2 rounded-xl bg-surface-container-low">
+              <span class="text-[11px] text-outline block">Fiber</span>
+              <span class="text-[12px] font-semibold text-on-surface" id="prof-goal-fiber">--</span>
             </div>
           </div>
         </div>
@@ -753,7 +775,7 @@
   <!-- Minimal Frosted Bottom Navigation -->
   <nav id="bottom-nav" class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-white/85 backdrop-blur-xl border-t border-outline-variant/50">
     <div class="grid grid-cols-4 items-center h-16 px-1 max-w-lg mx-auto">
-      <a id="nav-tab-dashboard" class="flex flex-col items-center justify-center h-full min-w-0 px-1 text-primary font-semibold cursor-pointer" data-path="dashboard" onclick="appRouter.navigate('dashboard')">
+      <a id="nav-tab-dashboard" class="flex flex-col items-center justify-center h-full min-w-0 px-1 text-primary font-semibold cursor-pointer" data-path="dashboard" onclick="appRouter.navigate('dashboard', true, { resetToRoot: true })">
         <span class="material-symbols-outlined text-[22px]">home</span>
         <span class="text-[11px] leading-none mt-1 truncate">Today</span>
       </a>
@@ -908,7 +930,7 @@
   </div>
 
   <!-- Modal 4: Sign In / Register -->
-  <div id="modal-auth" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="modal-auth" class="hidden fixed inset-0 z-[55] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl p-5 flex flex-col gap-3.5">
       <div class="flex items-center justify-between">
         <h3 class="text-[18px] font-semibold text-on-surface" id="auth-modal-title">Sign In to MessMate</h3>
@@ -919,8 +941,8 @@
       <form onsubmit="event.preventDefault(); authController.submit();" class="flex flex-col gap-2.5">
         <input type="email" id="auth-email" required placeholder="Email" class="w-full bg-surface-container-low rounded-xl px-3.5 py-2.5 text-[14px] text-on-surface border border-outline-variant/60"/>
         <input type="password" id="auth-password" required minlength="6" placeholder="Password" class="w-full bg-surface-container-low rounded-xl px-3.5 py-2.5 text-[14px] text-on-surface border border-outline-variant/60"/>
-        <div id="auth-register-fields" class="hidden grid grid-cols-2 gap-2">
-          <input type="number" id="auth-birth-year" min="1920" max="2008" placeholder="Birth Year" class="w-full bg-surface-container-low rounded-xl px-3.5 py-2.5 text-[14px] text-on-surface border border-outline-variant/60"/>
+        <div id="auth-register-fields" class="hidden grid-cols-2 gap-2">
+          <input type="number" id="auth-birth-year" min="1920" placeholder="Birth Year" class="w-full bg-surface-container-low rounded-xl px-3.5 py-2.5 text-[14px] text-on-surface border border-outline-variant/60"/>
           <select id="auth-sex" class="w-full bg-surface-container-low rounded-xl px-3.5 py-2.5 text-[14px] text-on-surface border border-outline-variant/60">
             <option value="male">Male</option>
             <option value="female">Female</option>
@@ -1086,7 +1108,7 @@
   </div>
 
   <!-- Feedback Toast -->
-  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-inverse-surface text-inverse-on-surface px-4 py-2 rounded-full text-[13px] font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-200 text-center max-w-[90%]">
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[70] bg-inverse-surface text-inverse-on-surface px-4 py-2 rounded-full text-[13px] font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-200 text-center max-w-[90%]">
     Notification
   </div>
 

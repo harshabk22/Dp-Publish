@@ -8,6 +8,7 @@ import type {
   ConsentRecord,
   CorrectionRecord,
   DailyBudgetRecord,
+  FoodRecord,
   MealItemRecord,
   MealQuestion,
   MealRecord,
@@ -21,6 +22,7 @@ import type {
   VesselRecord,
 } from '../types.js';
 import { round1 } from '../domain/bmr.js';
+import { extensionToMime, mimeToExtension } from '../domain/media.js';
 import {
   computeMacrosForFood,
   fitConformalQHat,
@@ -112,9 +114,11 @@ export class SqliteStore {
   private readonly memMedia = new Map<string, { buffer: Buffer; mimeType: string; userId: string }>();
 
   constructor(dbPath?: string, mediaRoot?: string) {
-    const resolvedDb = dbPath ?? process.env.MESSMATE_DB_PATH ?? path.resolve(process.cwd(), 'data', 'messmate.db');
+    const envDbPath = process.env.MESSMATE_DB_PATH?.trim();
+    const resolvedDb = dbPath ?? (envDbPath || path.resolve(process.cwd(), 'data', 'messmate.db'));
     this.isMemory = resolvedDb === ':memory:';
-    this.mediaRoot = mediaRoot ?? process.env.MESSMATE_MEDIA_DIR ?? path.resolve(process.cwd(), 'data', 'uploads');
+    const envMediaDir = process.env.MESSMATE_MEDIA_DIR?.trim();
+    this.mediaRoot = mediaRoot ?? (envMediaDir || path.resolve(process.cwd(), 'data', 'uploads'));
 
     if (!this.isMemory) {
       fs.mkdirSync(path.dirname(resolvedDb), { recursive: true });
@@ -126,6 +130,7 @@ export class SqliteStore {
   }
 
   private initSchema(): void {
+    this.db.exec('PRAGMA busy_timeout = 5000;');
     this.db.exec('PRAGMA foreign_keys = ON;');
     if (!this.isMemory) {
       this.db.exec('PRAGMA journal_mode = WAL;');
@@ -215,7 +220,12 @@ export class SqliteStore {
         total_protein_g REAL NOT NULL DEFAULT 0,
         total_carbs_g REAL NOT NULL DEFAULT 0,
         total_fat_g REAL NOT NULL DEFAULT 0,
-        total_fiber_g REAL NOT NULL DEFAULT 0
+        total_fiber_g REAL NOT NULL DEFAULT 0,
+        total_sodium_mg REAL NOT NULL DEFAULT 0,
+        total_potassium_mg REAL NOT NULL DEFAULT 0,
+        total_saturated_fat_g REAL NOT NULL DEFAULT 0,
+        total_free_sugar_g REAL NOT NULL DEFAULT 0,
+        total_produce_g REAL NOT NULL DEFAULT 0
       );
       CREATE INDEX IF NOT EXISTS idx_meals_user_date ON meals(user_id, local_date);
 
@@ -240,6 +250,10 @@ export class SqliteStore {
         fat_g REAL NOT NULL,
         fiber_g REAL NOT NULL,
         sodium_mg REAL NOT NULL,
+        potassium_mg REAL NOT NULL DEFAULT 0,
+        saturated_fat_g REAL NOT NULL DEFAULT 0,
+        free_sugar_g REAL NOT NULL DEFAULT 0,
+        produce_g REAL NOT NULL DEFAULT 0,
         oil_multiplier REAL NOT NULL DEFAULT 1.0,
         portion_source TEXT NOT NULL,
         ask_value REAL NOT NULL DEFAULT 0,
@@ -373,7 +387,76 @@ export class SqliteStore {
         created_at TEXT NOT NULL
       );
       CREATE INDEX IF NOT EXISTS idx_events_user ON events(user_id, type, created_at);
+
+      CREATE TABLE IF NOT EXISTS food_cache (
+        query_key TEXT PRIMARY KEY,
+        food_json TEXT NOT NULL,
+        cached_at TEXT NOT NULL
+      );
     `);
+
+    this.ensureColumn('meals', 'total_sodium_mg', 'REAL NOT NULL DEFAULT 0');
+    this.ensureColumn('meals', 'total_potassium_mg', 'REAL NOT NULL DEFAULT 0');
+    this.ensureColumn('meals', 'total_saturated_fat_g', 'REAL NOT NULL DEFAULT 0');
+    this.ensureColumn('meals', 'total_free_sugar_g', 'REAL NOT NULL DEFAULT 0');
+    this.ensureColumn('meals', 'total_produce_g', 'REAL NOT NULL DEFAULT 0');
+
+    this.ensureColumn('meal_items', 'potassium_mg', 'REAL NOT NULL DEFAULT 0');
+    this.ensureColumn('meal_items', 'saturated_fat_g', 'REAL NOT NULL DEFAULT 0');
+    this.ensureColumn('meal_items', 'free_sugar_g', 'REAL NOT NULL DEFAULT 0');
+    this.ensureColumn('meal_items', 'produce_g', 'REAL NOT NULL DEFAULT 0');
+  }
+
+  private ensureColumn(tableName: 'meals' | 'meal_items', columnName: string, definition: string): void {
+    const cols = this.db.prepare(`PRAGMA table_info(${tableName})`).all() as Array<{ name?: string }>;
+    if (!cols.some((c) => c.name === columnName)) {
+      this.db.exec(`ALTER TABLE ${tableName} ADD COLUMN ${columnName} ${definition};`);
+    }
+  }
+
+  // ---- External Certified Food Cache (Tier-3 USDA FDC) ----
+
+  saveCachedFood(query: string, food: FoodRecord): void {
+    const key = query.trim().toLowerCase();
+    if (!key) return;
+    this.db
+      .prepare(
+        `INSERT INTO food_cache (query_key, food_json, cached_at)
+         VALUES (?, ?, ?)
+         ON CONFLICT(query_key) DO UPDATE SET
+           food_json = excluded.food_json,
+           cached_at = excluded.cached_at`
+      )
+      .run(key, JSON.stringify(food), new Date().toISOString());
+  }
+
+  getCachedFood(query: string): FoodRecord | null {
+    const key = query.trim().toLowerCase();
+    if (!key) return null;
+    const row = this.db
+      .prepare('SELECT food_json FROM food_cache WHERE query_key = ?')
+      .get(key) as { food_json?: string } | undefined;
+    if (!row?.food_json) return null;
+    return safeJsonParse<FoodRecord | null>(row.food_json, null);
+  }
+
+  // ---- App Settings ----
+
+  getOrCreateSetting(key: string, defaultFactory: () => string): string {
+    const existing = this.db
+      .prepare('SELECT value FROM app_settings WHERE key = ?')
+      .get(key) as { value?: string } | undefined;
+    if (existing?.value) {
+      return String(existing.value);
+    }
+    const created = defaultFactory();
+    this.db
+      .prepare('INSERT OR IGNORE INTO app_settings (key, value) VALUES (?, ?)')
+      .run(key, created);
+    const row = this.db
+      .prepare('SELECT value FROM app_settings WHERE key = ?')
+      .get(key) as { value?: string } | undefined;
+    return row?.value ? String(row.value) : created;
   }
 
   // ---- Users & Profiles ----
@@ -585,6 +668,10 @@ export class SqliteStore {
         fat_g: macros.fat_g,
         fiber_g: macros.fiber_g,
         sodium_mg: macros.sodium_mg,
+        potassium_mg: macros.potassium_mg,
+        saturated_fat_g: macros.saturated_fat_g,
+        free_sugar_g: macros.free_sugar_g,
+        produce_g: macros.produce_g,
         oil_multiplier: 1.0,
         portion_source: 'prior',
         ask_value: kcalSd,
@@ -593,9 +680,11 @@ export class SqliteStore {
         vlm_grams_raw: grams,
         occlusion: 'none',
         ingredient_guess: [],
-        reason: match.food ? `${match.food.source} table match` : 'standard portion estimate',
+        reason: match.food ? `${match.food.source} table match` : 'Unverified portion estimate',
         dish_uncertain: false,
-        provenance_citation: match.food ? `${match.food.source} ${match.food.source_code}` : 'ICMR-NIN IFCT 2017',
+        provenance_citation: match.food
+          ? `${match.food.source} ${match.food.source_code}`
+          : 'Unverified proximate estimate (not in IFCT/USDA)',
       };
     };
 
@@ -710,6 +799,15 @@ export class SqliteStore {
          VALUES (?, ?, ?, ?, ?, ?, ?)`
       )
       .run(c.id, c.user_id, c.purpose, c.granted ? 1 : 0, c.notice_version, c.granted_at, c.revoked_at);
+  }
+
+  hasActiveConsent(userId: string, purpose: string): boolean {
+    const row = this.db
+      .prepare(
+        'SELECT granted FROM consents WHERE user_id = ? AND purpose = ? ORDER BY granted_at DESC, rowid DESC LIMIT 1'
+      )
+      .get(userId, purpose) as { granted?: number } | undefined;
+    return row ? Number(row.granted) === 1 : false;
   }
 
   // ---- Vessels ----
@@ -854,6 +952,10 @@ export class SqliteStore {
       fat_g: Number(it.fat_g),
       fiber_g: Number(it.fiber_g),
       sodium_mg: Number(it.sodium_mg),
+      potassium_mg: Number(it.potassium_mg ?? 0),
+      saturated_fat_g: Number(it.saturated_fat_g ?? 0),
+      free_sugar_g: Number(it.free_sugar_g ?? 0),
+      produce_g: Number(it.produce_g ?? 0),
       oil_multiplier: Number(it.oil_multiplier),
       portion_source: String(it.portion_source),
       ask_value: Number(it.ask_value),
@@ -912,6 +1014,11 @@ export class SqliteStore {
       total_carbs_g: Number(row.total_carbs_g),
       total_fat_g: Number(row.total_fat_g),
       total_fiber_g: Number(row.total_fiber_g),
+      total_sodium_mg: Number(row.total_sodium_mg ?? 0),
+      total_potassium_mg: Number(row.total_potassium_mg ?? 0),
+      total_saturated_fat_g: Number(row.total_saturated_fat_g ?? 0),
+      total_free_sugar_g: Number(row.total_free_sugar_g ?? 0),
+      total_produce_g: Number(row.total_produce_g ?? 0),
       question,
     };
   }
@@ -922,8 +1029,8 @@ export class SqliteStore {
       this.db
         .prepare(
           `INSERT INTO meals
-            (id, user_id, meal_slot, context, source, status, plate_type, captured_at, local_date, image_key, vessel_id, pitch_angle_deg, latency_ms, kcal_mean, kcal_sd, kcal_p10, kcal_p90, total_protein_g, total_carbs_g, total_fat_g, total_fiber_g)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            (id, user_id, meal_slot, context, source, status, plate_type, captured_at, local_date, image_key, vessel_id, pitch_angle_deg, latency_ms, kcal_mean, kcal_sd, kcal_p10, kcal_p90, total_protein_g, total_carbs_g, total_fat_g, total_fiber_g, total_sodium_mg, total_potassium_mg, total_saturated_fat_g, total_free_sugar_g, total_produce_g)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(id) DO UPDATE SET
             meal_slot = excluded.meal_slot,
             context = excluded.context,
@@ -940,7 +1047,12 @@ export class SqliteStore {
             total_protein_g = excluded.total_protein_g,
             total_carbs_g = excluded.total_carbs_g,
             total_fat_g = excluded.total_fat_g,
-            total_fiber_g = excluded.total_fiber_g`
+            total_fiber_g = excluded.total_fiber_g,
+            total_sodium_mg = excluded.total_sodium_mg,
+            total_potassium_mg = excluded.total_potassium_mg,
+            total_saturated_fat_g = excluded.total_saturated_fat_g,
+            total_free_sugar_g = excluded.total_free_sugar_g,
+            total_produce_g = excluded.total_produce_g`
         )
         .run(
           meal.id,
@@ -963,14 +1075,19 @@ export class SqliteStore {
           meal.total_protein_g,
           meal.total_carbs_g,
           meal.total_fat_g,
-          meal.total_fiber_g
+          meal.total_fiber_g,
+          meal.total_sodium_mg ?? 0,
+          meal.total_potassium_mg ?? 0,
+          meal.total_saturated_fat_g ?? 0,
+          meal.total_free_sugar_g ?? 0,
+          meal.total_produce_g ?? 0
         );
 
       this.db.prepare('DELETE FROM meal_items WHERE meal_id = ?').run(meal.id);
       const insertItem = this.db.prepare(
         `INSERT INTO meal_items
-          (id, meal_id, sort_order, food_id, dish_label_raw, dish_name, resolution_tier, unit, unit_count, grams_mean, grams_sd, mu_log, sigma2_log, kcal_mean, kcal_sd, protein_g, carbs_g, fat_g, fiber_g, sodium_mg, oil_multiplier, portion_source, ask_value, is_refill, is_scale_verified, vlm_grams_raw, occlusion, ingredient_guess_json, reason, dish_uncertain, provenance_citation)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          (id, meal_id, sort_order, food_id, dish_label_raw, dish_name, resolution_tier, unit, unit_count, grams_mean, grams_sd, mu_log, sigma2_log, kcal_mean, kcal_sd, protein_g, carbs_g, fat_g, fiber_g, sodium_mg, potassium_mg, saturated_fat_g, free_sugar_g, produce_g, oil_multiplier, portion_source, ask_value, is_refill, is_scale_verified, vlm_grams_raw, occlusion, ingredient_guess_json, reason, dish_uncertain, provenance_citation)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       );
       meal.items.forEach((it, idx) => {
         insertItem.run(
@@ -994,6 +1111,10 @@ export class SqliteStore {
           it.fat_g,
           it.fiber_g,
           it.sodium_mg,
+          it.potassium_mg ?? 0,
+          it.saturated_fat_g ?? 0,
+          it.free_sugar_g ?? 0,
+          it.produce_g ?? 0,
           it.oil_multiplier,
           it.portion_source,
           it.ask_value,
@@ -1091,10 +1212,10 @@ export class SqliteStore {
 
   deleteMeal(mealId: string): void {
     const meal = this.getMealById(mealId);
-    if (meal?.image_key) {
+    const result = this.db.prepare('DELETE FROM meals WHERE id = ?').run(mealId);
+    if (result.changes > 0 && meal?.image_key) {
       this.deleteMealMedia(meal.image_key);
     }
-    this.db.prepare('DELETE FROM meals WHERE id = ?').run(mealId);
   }
 
   // ---- Model Runs (Invariant I10) ----
@@ -1282,38 +1403,31 @@ export class SqliteStore {
   // ---- Daily Question Budget (§6.3, Invariant I3) ----
 
   getOrCreateDailyBudget(userId: string, budgetDate = getBudgetDate()): DailyBudgetRecord {
-    const row = this.db
-      .prepare('SELECT * FROM daily_budgets WHERE user_id = ? AND budget_date = ?')
-      .get(userId, budgetDate) as Record<string, unknown> | undefined;
-    if (row) {
-      return {
-        user_id: userId,
-        budget_date: budgetDate,
-        budget_total: Number(row.budget_total),
-        budget_used: Number(row.budget_used),
-      };
-    }
     this.db
       .prepare(
-        `INSERT INTO daily_budgets (user_id, budget_date, budget_total, budget_used)
+        `INSERT OR IGNORE INTO daily_budgets (user_id, budget_date, budget_total, budget_used)
          VALUES (?, ?, ?, 0)`
       )
       .run(userId, budgetDate, DEFAULT_DAILY_QUESTION_BUDGET);
+    const row = this.db
+      .prepare('SELECT * FROM daily_budgets WHERE user_id = ? AND budget_date = ?')
+      .get(userId, budgetDate) as Record<string, unknown>;
     return {
       user_id: userId,
       budget_date: budgetDate,
-      budget_total: DEFAULT_DAILY_QUESTION_BUDGET,
-      budget_used: 0,
+      budget_total: Number(row.budget_total),
+      budget_used: Number(row.budget_used),
     };
   }
 
   incrementDailyBudgetUsed(userId: string, budgetDate = getBudgetDate()): DailyBudgetRecord {
-    const current = this.getOrCreateDailyBudget(userId, budgetDate);
-    const nextUsed = Math.min(current.budget_total, current.budget_used + 1);
+    this.getOrCreateDailyBudget(userId, budgetDate);
     this.db
-      .prepare('UPDATE daily_budgets SET budget_used = ? WHERE user_id = ? AND budget_date = ?')
-      .run(nextUsed, userId, budgetDate);
-    return { ...current, budget_used: nextUsed };
+      .prepare(
+        'UPDATE daily_budgets SET budget_used = budget_used + 1 WHERE user_id = ? AND budget_date = ? AND budget_used < budget_total'
+      )
+      .run(userId, budgetDate);
+    return this.getOrCreateDailyBudget(userId, budgetDate);
   }
 
   getAskValueHistory(userId: string, limit = 60): number[] {
@@ -1376,19 +1490,45 @@ export class SqliteStore {
     };
   }
 
+  getSnapshotsForUser(userId: string): Map<string, PredictionSnapshotRecord> {
+    const rows = this.db
+      .prepare('SELECT * FROM prediction_snapshots WHERE user_id = ?')
+      .all(userId) as Array<Record<string, unknown>>;
+    const map = new Map<string, PredictionSnapshotRecord>();
+    for (const row of rows) {
+      const mealId = String(row.meal_id);
+      map.set(mealId, {
+        meal_id: mealId,
+        user_id: String(row.user_id),
+        created_at: String(row.created_at),
+        kcal_mean: Number(row.kcal_mean),
+        kcal_sd: Number(row.kcal_sd),
+        kcal_p10: Number(row.kcal_p10),
+        kcal_p90: Number(row.kcal_p90),
+        items: safeJsonParse(row.items_json, []),
+      });
+    }
+    return map;
+  }
+
   getConformalCalibrationForUser(userId: string): {
     qHat: number;
     fittedMeals: number;
     provisional: boolean;
   } {
     const meals = this.getMealsForUser(userId);
+    const snapshots = this.getSnapshotsForUser(userId);
     const verifiedPairs: Array<{ yTrue: number; yHat: number; sigmaHat: number }> = [];
     for (const m of meals) {
-      if (m.items.length === 0 || !m.items.every((it) => it.is_scale_verified)) continue;
-      const snap = this.getSnapshot(m.id);
-      if (!snap || snap.kcal_sd <= 0) continue;
+      const snap = snapshots.get(m.id);
+      if (!snap || snap.kcal_sd <= 0 || snap.items.length === 0) continue;
+      const snapIds = new Set(snap.items.map((s) => s.item_id));
+      const origItems = m.items.filter((it) => snapIds.has(it.id));
+      if (origItems.length !== snap.items.length || !origItems.every((it) => it.is_scale_verified)) {
+        continue;
+      }
       verifiedPairs.push({
-        yTrue: m.kcal_mean,
+        yTrue: origItems.reduce((sum, it) => sum + it.kcal_mean, 0),
         yHat: snap.kcal_mean,
         sigmaHat: snap.kcal_sd,
       });
@@ -1450,13 +1590,18 @@ export class SqliteStore {
 
   // ---- Media Storage (Disk-backed when persistent, RAM when :memory:) ----
 
+  private isSafeMediaSegment(seg: string): boolean {
+    if (!seg || seg === '.' || seg === '..') return false;
+    return !/[\/\\\0]/.test(seg) && !seg.includes('..');
+  }
+
   private resolveSafeMediaPath(...segments: string[]): string | null {
     const baseRoot = path.resolve(this.mediaRoot);
-    const sanitized = segments.map((s) => path.basename(String(s || '').trim())).filter(Boolean);
-    if (sanitized.length !== segments.length || sanitized.some((s) => s === '.' || s === '..')) {
+    const cleaned = segments.map((s) => String(s || '').trim());
+    if (cleaned.some((s) => !this.isSafeMediaSegment(s))) {
       return null;
     }
-    const targetPath = path.resolve(baseRoot, ...sanitized);
+    const targetPath = path.resolve(baseRoot, ...cleaned);
     if (!targetPath.startsWith(baseRoot + path.sep)) {
       return null;
     }
@@ -1464,13 +1609,16 @@ export class SqliteStore {
   }
 
   saveMealMedia(userId: string, mealId: string, buffer: Buffer, mimeType: string): string {
-    const safeUser = path.basename(String(userId || '').trim());
-    const safeMeal = path.basename(String(mealId || '').trim());
-    const ext = mimeType.includes('png') ? 'png' : mimeType.includes('webp') ? 'webp' : 'jpg';
+    const safeUser = String(userId || '').trim();
+    const safeMeal = String(mealId || '').trim();
+    const ext = mimeToExtension(mimeType);
     const filename = `${safeMeal}.${ext}`;
+    if (!this.isSafeMediaSegment(safeUser) || !this.isSafeMediaSegment(filename)) {
+      throw new Error('Invalid media path segments');
+    }
     const key = `${safeUser}/${filename}`;
     if (this.isMemory) {
-      this.memMedia.set(key, { buffer, mimeType, userId: safeUser });
+      this.memMedia.set(key, { buffer, mimeType: extensionToMime(ext), userId: safeUser });
       return key;
     }
     const fullPath = this.resolveSafeMediaPath(safeUser, filename);
@@ -1483,8 +1631,11 @@ export class SqliteStore {
   }
 
   readMealMedia(userId: string, filename: string): { buffer: Buffer; mimeType: string } | null {
-    const safeUser = path.basename(String(userId || '').trim());
-    const safeFile = path.basename(String(filename || '').trim());
+    const safeUser = String(userId || '').trim();
+    const safeFile = String(filename || '').trim();
+    if (!this.isSafeMediaSegment(safeUser) || !this.isSafeMediaSegment(safeFile)) {
+      return null;
+    }
     const key = `${safeUser}/${safeFile}`;
     if (this.isMemory) {
       const m = this.memMedia.get(key);
@@ -1493,7 +1644,7 @@ export class SqliteStore {
     const fullPath = this.resolveSafeMediaPath(safeUser, safeFile);
     if (!fullPath || !fs.existsSync(fullPath)) return null;
     const ext = path.extname(safeFile).toLowerCase();
-    const mimeType = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
+    const mimeType = extensionToMime(ext);
     return { buffer: fs.readFileSync(fullPath), mimeType };
   }
 

@@ -3,6 +3,28 @@ import type { UserProfile } from '../types.js';
 export const DISCLAIMER_TEXT = 'Not medical advice; academic research prototype.';
 export const DEFAULT_FIBER_TARGET_G = 32.0;
 
+export const CARDIOMETABOLIC_GUIDELINES = {
+  WHO_SODIUM_MAX_MG: 2000,
+  WHO_POTASSIUM_MIN_MG: 3510,
+  WHO_SAT_FAT_MAX_PCT: 10,
+  ICMR_SAT_FAT_MAX_PCT: 7,
+  WHO_FREE_SUGAR_MAX_PCT: 10,
+  WHO_FREE_SUGAR_IDEAL_PCT: 5,
+  WHO_PRODUCE_MIN_G: 400,
+  ICMR_PRODUCE_GUIDE_G: 500,
+} as const;
+
+export interface CardiometabolicTargets {
+  sodium_max_mg: number;
+  potassium_target_mg: number;
+  saturated_fat_max_g: number;
+  saturated_fat_icmr_g: number;
+  free_sugar_max_g: number;
+  free_sugar_ideal_g: number;
+  produce_target_g: number;
+  produce_icmr_g: number;
+}
+
 const BANNED_SHAMING_PATTERNS: RegExp[] = [
   /\bover\s+budget\b/i,
   /\byou\s+failed\b/i,
@@ -47,6 +69,7 @@ export interface DailyTargets {
   target_protein_g: number;
   target_carb_g: number;
   target_fat_g: number;
+  target_fiber_g: number;
 }
 
 export function round1(n: number): number {
@@ -146,6 +169,58 @@ export function calculateMifflinStJeorFloor(params: {
   };
 }
 
+/**
+ * Evidence-based protein target (g/kg/day) aligned with ICMR-NIN 2024, PROT-AGE/ESPEN,
+ * US DGA 2025-2030 (1.2-1.6 g/kg), and ISSN deficit/hypertrophy ranges.
+ */
+export function getProteinFactorGPerKg(
+  profile?: Partial<UserProfile> | null,
+  currentYear: number = new Date().getUTCFullYear()
+): number {
+  const goal = (profile?.goal || 'maintain').toLowerCase();
+  const activity = (profile?.activity_level || 'sedentary').toLowerCase();
+  const age = profile?.birth_year ? Math.max(1, currentYear - profile.birth_year) : 28;
+
+  let factor: number;
+  if (goal === 'lose' || goal === 'gain' || activity === 'active' || activity === 'very_active') {
+    factor = 1.6;
+  } else if (activity === 'light' || activity === 'moderate') {
+    factor = 1.35;
+  } else {
+    factor = 1.1;
+  }
+
+  // Older adults (>=65y) maintain >=1.2 g/kg to prevent sarcopenia (PROT-AGE / ESPEN)
+  if (age >= 65 && factor < 1.2) {
+    factor = 1.2;
+  }
+  return factor;
+}
+
+/**
+ * Calorie-scaled fiber target (~14g / 1,000 kcal per NASEM, clamped [25, 38]g matching WHO/ICMR-NIN).
+ */
+export function getDailyFiberTargetG(targetKcal: number): number {
+  if (!Number.isFinite(targetKcal) || targetKcal <= 0) {
+    return DEFAULT_FIBER_TARGET_G;
+  }
+  return round1(Math.max(25.0, Math.min(38.0, (targetKcal / 1000.0) * 14.0)));
+}
+
+export function getCardiometabolicTargets(targetKcal: number): CardiometabolicTargets {
+  const effKcal = Number.isFinite(targetKcal) && targetKcal > 0 ? targetKcal : 2000.0;
+  return {
+    sodium_max_mg: CARDIOMETABOLIC_GUIDELINES.WHO_SODIUM_MAX_MG,
+    potassium_target_mg: CARDIOMETABOLIC_GUIDELINES.WHO_POTASSIUM_MIN_MG,
+    saturated_fat_max_g: round1((effKcal * (CARDIOMETABOLIC_GUIDELINES.WHO_SAT_FAT_MAX_PCT / 100.0)) / 9.0),
+    saturated_fat_icmr_g: round1((effKcal * (CARDIOMETABOLIC_GUIDELINES.ICMR_SAT_FAT_MAX_PCT / 100.0)) / 9.0),
+    free_sugar_max_g: round1((effKcal * (CARDIOMETABOLIC_GUIDELINES.WHO_FREE_SUGAR_MAX_PCT / 100.0)) / 4.0),
+    free_sugar_ideal_g: round1((effKcal * (CARDIOMETABOLIC_GUIDELINES.WHO_FREE_SUGAR_IDEAL_PCT / 100.0)) / 4.0),
+    produce_target_g: CARDIOMETABOLIC_GUIDELINES.WHO_PRODUCE_MIN_G,
+    produce_icmr_g: CARDIOMETABOLIC_GUIDELINES.ICMR_PRODUCE_GUIDE_G,
+  };
+}
+
 export function getUserDailyTargets(profile?: Partial<UserProfile> | null): DailyTargets {
   if (!profile || !profile.birth_year) {
     return {
@@ -153,6 +228,7 @@ export function getUserDailyTargets(profile?: Partial<UserProfile> | null): Dail
       target_protein_g: 75.0,
       target_carb_g: 250.0,
       target_fat_g: 65.0,
+      target_fiber_g: getDailyFiberTargetG(2000.0),
     };
   }
 
@@ -172,8 +248,9 @@ export function getUserDailyTargets(profile?: Partial<UserProfile> | null): Dail
       : bmr * actMult + goalDelta;
 
   const targetKcal = clampGoalTarget(rawTarget, bmr);
+  const proteinFactor = getProteinFactorGPerKg(profile);
   const targetProtein =
-    profile.weight_kg && profile.weight_kg > 0 ? round1(profile.weight_kg * 1.6) : 75.0;
+    profile.weight_kg && profile.weight_kg > 0 ? round1(profile.weight_kg * proteinFactor) : 75.0;
   const targetFat = round1((targetKcal * 0.25) / 9.0);
   const targetCarb = round1(Math.max(0.0, targetKcal - targetProtein * 4.0 - targetFat * 9.0) / 4.0);
 
@@ -182,6 +259,7 @@ export function getUserDailyTargets(profile?: Partial<UserProfile> | null): Dail
     target_protein_g: targetProtein,
     target_carb_g: targetCarb,
     target_fat_g: targetFat,
+    target_fiber_g: getDailyFiberTargetG(targetKcal),
   };
 }
 

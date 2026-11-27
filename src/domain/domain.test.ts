@@ -4,6 +4,8 @@ import {
   calculateBmr,
   calculateMifflinStJeorFloor,
   clampGoalTarget,
+  getDailyFiberTargetG,
+  getProteinFactorGPerKg,
   getUserDailyTargets,
   validateNonShamingText,
   validateSafeTargetKcal,
@@ -17,9 +19,11 @@ import {
 import {
   calibrateConformalBounds,
   computeMacrosForFood,
+  computeProduceFraction,
   computeWeeklyNutrientSwaps,
   estimatePortionGrams,
   fitConformalQHat,
+  isFoodCompatibleWithDiet,
   loadFoodCatalog,
   parseTextMeal,
   PROVISIONAL_Q_HAT,
@@ -509,5 +513,74 @@ test('Failed photo attempts are excluded from active meal queries while preserve
 
   const allWithFailed = memStore.getMealsForUser(demo.id, true);
   assert.equal(allWithFailed.some((m) => m.id === 'failed-meal-1'), true);
+});
+
+test('Adaptive protein/fiber targets, WHO/ICMR produce classification, and INDB diet compatibility', () => {
+  const year = 2026;
+  assert.equal(
+    getProteinFactorGPerKg({ birth_year: 1995, activity_level: 'sedentary', goal: 'maintain' }, year),
+    1.1
+  );
+  assert.equal(
+    getProteinFactorGPerKg({ birth_year: 1995, activity_level: 'moderate', goal: 'maintain' }, year),
+    1.35
+  );
+  assert.equal(
+    getProteinFactorGPerKg({ birth_year: 1995, activity_level: 'sedentary', goal: 'lose' }, year),
+    1.6
+  );
+  assert.equal(
+    getProteinFactorGPerKg({ birth_year: 1955, activity_level: 'sedentary', goal: 'maintain' }, year),
+    1.2
+  );
+
+  assert.equal(getDailyFiberTargetG(1600), 25);
+  assert.equal(getDailyFiberTargetG(2000), 28);
+  assert.equal(getDailyFiberTargetG(2800), 38);
+
+  const catalog = loadFoodCatalog();
+  const apple = resolveFood('apple', catalog).food!;
+  const palakPaneer = resolveFood('palak paneer', catalog).food!;
+  const lemonade = resolveFood('lemonade', catalog).food!;
+  const hotTea = resolveFood('hot tea', catalog).food!;
+
+  assert.equal(computeProduceFraction(apple, 'apple'), 1);
+  assert.ok(computeProduceFraction(palakPaneer, 'palak paneer') >= 0.5);
+  assert.equal(computeProduceFraction(lemonade, 'lemonade'), 0, 'Sugary drinks must not count as whole fruit/veg');
+  assert.equal(computeProduceFraction(null, 'roasted potato aloo'), 0, 'Starchy tubers excluded from WHO produce target');
+
+  const appleMacros = computeMacrosForFood('apple', 150, apple);
+  assert.equal(appleMacros.produce_g, 150);
+  assert.equal(appleMacros.free_sugar_g, 0, 'Whole fruit intrinsic sugars are not free sugars');
+
+  const lemonMacros = computeMacrosForFood('lemonade', 200, lemonade);
+  assert.ok(lemonMacros.free_sugar_g > 5);
+  assert.equal(lemonMacros.produce_g, 0);
+
+  assert.equal(isFoodCompatibleWithDiet(hotTea, 'vegan', []), false, 'INDB chai contains milk and must be blocked for vegan');
+
+  // Common single-word everyday staples must resolve to real staple foods, never desserts/cocktails/fish
+  assert.equal(resolveFood('tomato', catalog).food?.food_group, 'Vegetables');
+  assert.equal(resolveFood('egg', catalog).food?.food_group, 'Eggs & Poultry');
+  assert.equal(resolveFood('oats', catalog).food?.id, 7);
+  assert.equal(resolveFood('milk', catalog).food?.food_group, 'Dairy Products');
+  assert.equal(resolveFood('paneer', catalog).food?.food_group, 'Dairy Products');
+  assert.equal(resolveFood('potato', catalog).food?.food_group, 'Vegetables');
+  assert.equal(resolveFood('spinach paneer', catalog).food?.id, 14);
+  assert.equal(resolveFood('chicken', catalog).food?.food_group, 'Dense Proteins');
+
+  for (const f of catalog) {
+    assert.ok(f.kcal_per_100g > 0, `Food ${f.id} (${f.name_en}) has invalid kcal`);
+    const est = f.protein_g * 4 + f.carb_g * 4 + f.fat_g * 9;
+    if (f.kcal_per_100g > 20) {
+      assert.ok(
+        Math.abs(est - f.kcal_per_100g) <= Math.max(80, f.kcal_per_100g * 0.45),
+        `Food ${f.id} (${f.name_en}) macro/kcal mismatch: kcal=${f.kcal_per_100g}, est=${est}`
+      );
+    }
+    if (f.id >= 1001) {
+      assert.equal(/[()\[\]]/.test(f.name_en), false, `Broken punctuation in ${f.id}: ${f.name_en}`);
+    }
+  }
 });
 

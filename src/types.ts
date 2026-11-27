@@ -27,6 +27,9 @@ export interface FoodRecord {
   default_unit: string;
   pop_grams_per_unit: number;
   provenance_note: string;
+  diet_flags?: string[];
+  allergen_tags?: string[];
+  produce_fraction?: number;
 }
 
 export interface UserProfile {
@@ -127,6 +130,10 @@ export interface MealItemRecord {
   fat_g: number;
   fiber_g: number;
   sodium_mg: number;
+  potassium_mg?: number;
+  saturated_fat_g?: number;
+  free_sugar_g?: number;
+  produce_g?: number;
   oil_multiplier: number;
   portion_source: string;
   ask_value: number;
@@ -163,6 +170,11 @@ export interface MealRecord {
   total_carbs_g: number;
   total_fat_g: number;
   total_fiber_g: number;
+  total_sodium_mg?: number;
+  total_potassium_mg?: number;
+  total_saturated_fat_g?: number;
+  total_free_sugar_g?: number;
+  total_produce_g?: number;
   question: MealQuestion | null;
 }
 

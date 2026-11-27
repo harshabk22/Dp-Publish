@@ -11,6 +11,7 @@ export const VOLUME_UNIT_DEFAULTS_ML: Record<string, number> = {
   cup_mug: 240.0,
   dinner_plate: 500.0,
   tablespoon: 15.0,
+  teaspoon: 5.0,
 };
 
 export const MASS_UNIT_DEFAULTS_G: Record<string, number> = {
@@ -100,8 +101,10 @@ export function updateUnitPrior(input: PriorUpdateInput): PriorUpdateResult {
     };
   }
 
-  const gEff = Math.max(Number(input.gObs), 1.0);
-  const rhoEff = Math.max(Number(input.rhoDish) || 1.0, 0.1);
+  const rawG = Number(input.gObs);
+  const gEff = Number.isFinite(rawG) ? Math.max(rawG, 1.0) : 100.0;
+  const rawRho = Number(input.rhoDish);
+  const rhoEff = Number.isFinite(rawRho) && rawRho > 0 ? Math.max(rawRho, 0.1) : 1.0;
   const perUnitMeasure = input.isVolume ? gEff / rhoEff : gEff;
   const x = Math.log(Math.max(1.0, perUnitMeasure / input.nUser));
 
@@ -167,11 +170,18 @@ export function inferPortionDistribution(params: {
 } {
   const n = Math.max(0.25, params.unitCount || 1.0);
   const rho = Math.max(0.1, params.rhoDish || 1.0);
+  // If explicit gram or milliliter measurement
   const volUnit = isVolumeUnit(params.unit);
-
-  // If explicit gram unit or direct scale measurement
-  if (params.unit === 'g' && params.vlmGrams && params.vlmGrams > 0) {
-    const g = Math.max(5.0, params.vlmGrams);
+  const explicitGrams =
+    params.vlmGrams && params.vlmGrams > 0
+      ? params.vlmGrams
+      : params.unit === 'g' && Number.isFinite(params.unitCount) && params.unitCount > 0
+        ? params.unitCount
+        : params.unit === 'ml' && Number.isFinite(params.unitCount) && params.unitCount > 0
+          ? params.unitCount * rho
+          : null;
+  if ((params.unit === 'g' || params.unit === 'ml') && explicitGrams && explicitGrams > 0) {
+    const g = Math.max(5.0, explicitGrams);
     const s2 = 0.015;
     const mu = Math.log(g) - s2 / 2;
     const sd = g * Math.sqrt(Math.exp(s2) - 1);

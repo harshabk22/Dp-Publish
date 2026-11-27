@@ -143,25 +143,20 @@ button:active,
   transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.glass-panel {
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .transition-screen,
   .progress-ring-circle,
-  .toast-visible,
-  button:active {
+  .toast-visible {
     transition: opacity 150ms ease !important;
     animation: none !important;
+  }
+  button:active {
+    transition: opacity 150ms ease !important;
     transform: none !important;
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .glass-panel,
   #top-header,
   #bottom-nav {
     background: #ffffff !important;

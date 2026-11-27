@@ -1,44 +1,67 @@
-# MessMate: Monocular Tableware Optometry & Dietary Intelligence
+# MessMate — Dietary Intelligence & Tableware-Calibrated Meal Tracker
 
-A dual-track reverse-friction dietary intelligence system combining sub-three-second ambient meal logging with one-time ISO 216 A4 checkerboard tableware calibration (`cv2.findChessboardCornersSB` + `cv2.solvePnP`), DINOv2 tableware re-identification, Depth Anything V2 double-surface volumetric subtraction, ICMR-NIN IFCT 2017 nutritional grounding, and finite-sample split-conformal prediction intervals.
+MessMate is a full-stack Node.js and TypeScript dietary intelligence application that combines photo and text meal logging, A4 checkerboard tableware calibration, ICMR-NIN IFCT 2017 / INDB / USDA FNDDS nutritional grounding, Bayesian tableware priors, split-conformal calorie intervals, and a BMR-safe nutrition co-pilot.
 
-## Repository Structure
+## Folder Structure
 
 ```text
 .
-├── server.ts      # Node.js Express entrypoint listening on port 3000
-├── src/           # TypeScript API routes, domain engines (BMR, vessel math, IFCT/USDA nutrition), Gemini vision & chat
-├── public/        # Single-page web client (index.html, app.js, style.css)
-├── data/          # Extracted 176-food ICMR-NIN IFCT 2017, INDB & USDA FNDDS certified catalog
-├── report/        # Design Project I/II final report (.docx, .pdf, .md), chapters, figures & generator
-├── prompts/       # Structured extraction prompts
-├── docker-compose.yml
-└── docker-compose.prod.yml
+├── server.ts                  # Express server entrypoint (port 3000)
+├── src/
+│   ├── types.ts               # Core TypeScript domain and database interfaces
+│   ├── domain/                # Pure mathematical & clinical domain engines
+│   │   ├── allocator.ts       # Thali-robust Value-of-Information (VoI) question allocator
+│   │   ├── bmr.ts             # Mifflin-St Jeor BMR floor & clinical safety guardrails
+│   │   ├── nutrition.ts       # Food catalog resolver, Monte Carlo totals & conformal bounds
+│   │   ├── priors.ts          # Conjugate Normal-Normal Bayesian tableware prior updater
+│   │   ├── vessel.ts          # 3D vessel geometry & A4 calibration target PDF generator
+│   │   └── domain.test.ts     # Fast unit test suite (node:test)
+│   ├── routes/
+│   │   └── api.ts             # REST API endpoints (/api/v1/*)
+│   ├── services/
+│   │   ├── geminiClient.ts    # Server-side @google/genai client configuration
+│   │   ├── vision.ts          # Multimodal meal perception & optical vessel calibration
+│   │   └── copilot.ts         # Grounded, non-shaming nutrition co-pilot
+│   └── store/
+│       └── sqliteStore.ts     # SQLite persistence (node:sqlite) & disk media storage
+├── public/                    # Single-page web client (served at / and /static)
+│   ├── index.html             # App layout, screens, and modals
+│   ├── app.js                 # Frontend state, API transport, and view controllers
+│   ├── style.css              # Design tokens and responsive rules
+│   └── sample_thali.jpg       # Built-in sample meal image
+├── prompts/
+│   └── extract_v1.txt         # Frozen VLM dish perception prompt
+├── data/
+│   ├── foods.json             # 176 certified IFCT 2017, INDB & USDA FNDDS foods
+│   ├── messmate.db            # Runtime SQLite database (auto-created, gitignored)
+│   └── uploads/               # Runtime meal photo uploads (auto-created, gitignored)
+└── docs/
+    ├── MESSMATE_SPEC.md       # System specification & mathematical invariants
+    └── report/                # Final project report (.pdf, .docx, .md)
 ```
 
 ## Quick Start
 
-1. **Environment Setup**
-   ```bash
-   cp .env.example .env
-   # Optionally set GEMINI_API_KEY for live multimodal meal analysis & co-pilot replies
-   ```
-
-2. **Start Development Server (Node.js 22+)**
+1. **Install Dependencies**
    ```bash
    npm install
+   ```
+
+2. **Configure Environment (Optional)**
+   ```bash
+   cp .env.example .env
+   # Set GEMINI_API_KEY in .env to enable live Gemini Vision & Co-Pilot replies
+   ```
+
+3. **Run Development Server (Node.js 22+)**
+   ```bash
    npm run dev
    ```
-   Open `http://localhost:3000` (use "Try Demo Account" for pre-seeded meals and calibrated tableware).
+   Open `http://localhost:3000` and click **Try Demo Account** to explore pre-seeded meals and calibrated tableware.
 
-3. **Run Tests & Typecheck**
+4. **Verify Tests, Types & Build**
    ```bash
    npm test
    npm run lint
    npm run build
    ```
-
-## Final Project Report
-
-- Word Format: `report/MessMate_Project_Report_Final.docx`
-- PDF Format: `report/MessMate_Project_Report_Final.pdf`

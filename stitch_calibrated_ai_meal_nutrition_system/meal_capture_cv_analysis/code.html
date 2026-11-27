@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..900&display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-error": "#ffffff", "inverse-primary": "#68dba9", "secondary": "#006a61", "on-primary-container": "#f5fff7", "error-container": "#ffdad6", "surface-variant": "#dae2fd", "primary-fixed": "#85f8c4", "primary": "#006948", "surface-container-high": "#e2e7ff", "on-tertiary-fixed-variant": "#6e3900", "primary-container": "#00855d", "secondary-container": "#86f2e4", "inverse-surface": "#283044", "on-primary-fixed-variant": "#005137", "surface-bright": "#faf8ff", "background": "#faf8ff", "on-tertiary-fixed": "#2f1500", "on-secondary-fixed-variant": "#005049", "on-primary": "#ffffff", "surface-container-low": "#f2f3ff", "surface": "#faf8ff", "on-error-container": "#93000a", "inverse-on-surface": "#eef0ff", "surface-container-highest": "#dae2fd", "surface-container-lowest": "#ffffff", "on-secondary-container": "#006f66", "on-secondary": "#ffffff", "tertiary": "#8d4b00", "on-tertiary": "#ffffff", "secondary-fixed": "#89f5e7", "on-tertiary-container": "#fffbff", "surface-tint": "#006c4a", "on-surface": "#131b2e", "tertiary-fixed": "#ffdcc3", "on-surface-variant": "#3d4a42", "primary-fixed-dim": "#68dba9", "on-secondary-fixed": "#00201d", "tertiary-fixed-dim": "#ffb77d", "error": "#ba1a1a", "secondary-fixed-dim": "#6bd8cb", "on-background": "#131b2e", "surface-container": "#eaedff", "on-primary-fixed": "#002114", "outline": "#6d7a72", "tertiary-container": "#b15f00", "outline-variant": "#bccac0", "surface-dim": "#d2d9f4" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-lg": "1.5rem", "space-md": "1rem", "gutter": "1rem", "space-xs": "0.25rem", "space-sm": "0.5rem", "gutter-mobile": "0.75rem", "space-xl": "2rem", "margin": "1.5rem", "margin-mobile": "1rem" }, fontFamily: { "headline-lg": ["Inter"], "body-lg": ["Inter"], "label-sm": ["JetBrains Mono"], "headline-xl": ["Inter"], "label-lg": ["JetBrains Mono"], "body-md": ["Inter"], "headline-md": ["Inter"], "label-md": ["JetBrains Mono"], "body-sm": ["Inter"], "headline-sm": ["Inter"], "headline-xl-mobile": ["Inter"], "headline-lg-mobile": ["Inter"] }, fontSize: { "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }], "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "500" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "500" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "headline-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "600" }], "headline-xl-mobile": ["30px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }] } } } };</script><style>@layer base{html,body{width:100%;margin:0;padding:0;}body{overscroll-behavior-y:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-margin-mobile flex items-center justify-between"><div class="flex items-center gap-space-sm"><button aria-label="Go Back" class="min-w-[44px] min-h-[44px] flex items-center justify-center -ml-2 text-on-surface hover:text-primary transition-colors" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><img alt="NutriLens AI Logo" class="h-7 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1ULkzseCDirvXZe35pmrDKnQhK1BLaGP7NwBcJXMsAPbMr_6SQWWnhfMWqU8uZHeDMPi21YBXI4W7mFV8Q5CtF9_eMCBX47jIYDcqMSazz_vu1Wb3_9jI0fvnSIuPV3hBAS4WBeDjBoYvkj0IRzwFC50L9_EuFX-ty86Qn-dC21jWrOWVUZOe5ICYYeuqarqfrFrjfnJNzjSHT1T52FWAVCWZiAHu8HDSPPhTIIDaWbOA"/><h1 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Analyze Meal</h1></div><div class="flex items-center"><button aria-label="User Profile" class="w-11 h-11 flex items-center justify-center rounded-full"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcBa8z84rMhK-u0cB-gBaXvZXDt-gz2nuJyJSiW5DNyaa0xQd6Jiv_CtKFxLW3FmNNGxTH6XYturC6ZK8OHV79naGozCtM4tDk2MR8iAPXXXg27ib-vQRidgpuO_CKLIH09xef9byjcblXHvg_KefzBPjs3_vA8eL5QkoMnFpsP50TIDoOs26X-EDDvj5kxXEQABdvrvTVIXd7SHL6a7j8VrnD9-NQyG4kX0TIj5YY"/></button></div></div></header><main class="flex flex-col relative w-full pt-16 pb-safe bg-surface min-h-screen"><div class="flex flex-col w-full">
+<!-- Live Computer Vision Viewport -->
+<div class="relative w-full aspect-[4/3] bg-inverse-surface overflow-hidden shadow-md">
+<!-- Simulated Camera Feed -->
+<img class="w-full h-full object-cover select-none" data-alt="A top-down 45-degree angle professional studio food photograph of an authentic Indian meal arranged neatly inside a handmade cream ceramic bowl. Steamy basmati brown rice, rich golden yellow lentil dal, and vibrant cooked spiced sautéed spinach sabzi are clearly separated. Soft directional lighting casts subtle realistic food textures and soft plate shadows on a clean minimal slate surface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBKUQ5kBCbkJMChV_0rESU36Y2svreC9e5K5brrek_qarIn5iqyMBOO05X9AUD3Zpc5GxV7OS8BsIRMywO6THm4uvBY9M94ei_X3CEInINcyg6b88qbslufcm3O-4aUBiBt_z1QG1LTwocL124V1b6WiVleTN_0-oWOpocTgGZ73w4aeeWhDRu84QeFhls_sHFbdNgnez-Wn1Ui3twhMa4xamdXOPfs5H3Y_y26b4_4"/>
+<!-- Semi-transparent Scanning HUD Tint Overlay -->
+<div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/80 via-transparent to-inverse-surface/40 pointer-events-none"></div>
+<!-- Live CV Analytical Graphics Overlay -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" preserveaspectratio="none" viewbox="0 0 400 300">
+<!-- Vessel Detection Outer Ring (97% Match) -->
+<ellipse class="opacity-90" cx="200" cy="155" fill="none" rx="165" ry="118" stroke="#68dba9" stroke-dasharray="6,4" stroke-width="2"></ellipse>
+<!-- Vessel Rim Reference Ellipse -->
+<ellipse cx="200" cy="155" fill="none" rx="150" ry="105" stroke="#68dba9" stroke-opacity="0.4" stroke-width="1"></ellipse>
+<!-- Food Segment 1: Basmati Brown Rice Mask -->
+<path d="M 125,120 C 150,90 230,85 255,115 C 270,140 240,175 190,170 C 145,165 110,145 125,120 Z" fill="#85f8c4" fill-opacity="0.16" stroke="#85f8c4" stroke-dasharray="3,3" stroke-width="1.5"></path>
+<!-- Food Segment 2: Yellow Lentil Dal Mask -->
+<path d="M 200,165 C 255,160 295,190 280,225 C 260,250 195,245 170,220 C 155,200 170,175 200,165 Z" fill="#ffdcc3" fill-opacity="0.22" stroke="#ffb77d" stroke-width="1.5"></path>
+<!-- Food Segment 3: Sautéed Spinach Sabzi Mask -->
+<path d="M 105,170 C 140,165 165,195 150,230 C 135,245 95,235 85,205 C 80,185 90,172 105,170 Z" fill="#86f2e4" fill-opacity="0.20" stroke="#6bd8cb" stroke-width="1.5"></path>
+<!-- Volumetric Mound Depth Elevation Markers (+12mm above rim) -->
+<line stroke="#ffffff" stroke-linecap="round" stroke-width="1.5" x1="200" x2="200" y1="110" y2="86"></line>
+<circle cx="200" cy="86" fill="#ffffff" r="3"></circle>
+<text fill="#ffffff" font-family="JetBrains Mono" font-size="9" font-weight="600" letter-spacing="0.05em" x="208" y="90">▲ +12mm PEAK</text>
+<!-- Center Calibration Crosshairs -->
+<path d="M 190,155 L 210,155 M 200,145 L 200,165" stroke="#85f8c4" stroke-opacity="0.75" stroke-width="1"></path>
+<!-- Grid Scale Calibration Anchors -->
+<path d="M 40,40 L 55,40 M 40,40 L 40,55" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2"></path>
+<path d="M 360,40 L 345,40 M 360,40 L 360,55" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2"></path>
+</svg>
+<!-- Real-time HUD Chips floating inside viewport -->
+<!-- Top-Left Vessel Tag -->
+<div class="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-inverse-surface/85 backdrop-blur-md shadow-sm">
+<span class="w-2 h-2 rounded-full bg-primary-fixed animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-surface-bright uppercase tracking-wider font-semibold">Ceramic Bowl #1</span>
+<span class="font-label-sm text-label-sm text-primary-fixed ml-1">97% MATCH</span>
+</div>
+<!-- Top-Right Live Spatial Angle -->
+<div class="absolute top-3 right-3 flex items-center gap-1 px-2 py-1 rounded bg-inverse-surface/80 backdrop-blur-md">
+<span class="material-symbols-outlined text-[14px] text-surface-bright">view_in_ar</span>
+<span class="font-label-sm text-label-sm text-surface-bright">42° ANGLE</span>
+</div>
+<!-- Dynamic Segment Micro-Badges pinned over the food zones -->
+<div class="absolute top-[32%] left-[30%] -translate-x-1/2 pointer-events-none">
+<div class="px-2 py-0.5 rounded bg-inverse-surface/90 backdrop-blur-md shadow-sm flex flex-col items-center">
+<span class="font-label-sm text-label-sm text-primary-fixed font-semibold">Basmati Brown Rice</span>
+<span class="font-label-sm text-[9px] text-inverse-on-surface">210ml · ρ 0.85g/ml</span>
+</div>
+</div>
+<div class="absolute top-[68%] right-[22%] pointer-events-none">
+<div class="px-2 py-0.5 rounded bg-inverse-surface/90 backdrop-blur-md shadow-sm flex flex-col items-center">
+<span class="font-label-sm text-label-sm text-tertiary-fixed font-semibold">Yellow Dal</span>
+<span class="font-label-sm text-[9px] text-inverse-on-surface">160ml · ρ 1.02g/ml</span>
+</div>
+</div>
+<div class="absolute top-[66%] left-[18%] pointer-events-none">
+<div class="px-2 py-0.5 rounded bg-inverse-surface/90 backdrop-blur-md shadow-sm flex flex-col items-center">
+<span class="font-label-sm text-label-sm text-secondary-fixed font-semibold">Spinach Sabzi</span>
+<span class="font-label-sm text-[9px] text-inverse-on-surface">90ml · ρ 0.65g/ml</span>
+</div>
+</div>
+<!-- Live Depth Scan Indicator Bar -->
+<div class="absolute bottom-2 left-3 right-3 flex items-center justify-between px-2.5 py-1 rounded bg-inverse-surface/80 backdrop-blur-md text-surface-bright font-label-sm text-label-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[13px] text-primary-fixed animate-spin">refresh</span>
+<span>DINOv2 Mesh Reconstruction</span>
+</div>
+<span class="text-primary-fixed font-semibold">Mesh Validated</span>
+</div>
+</div>
+<!-- Telemetry Diagnostic Strip -->
+<div class="w-full bg-surface-container-high px-margin-mobile py-2 flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="font-semibold text-on-surface">Quality:</span> Optimal
+    </div>
+<div class="text-outline-variant select-none text-[10px]">•</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[12px] text-primary">light_mode</span>
+<span>Good Light</span>
+</div>
+<div class="text-outline-variant select-none text-[10px]">•</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[12px] text-primary">check_circle</span>
+<span>Rim 100% Seen</span>
+</div>
+</div>
+<!-- Interactive Controls & Nutrition Intelligence Form -->
+<div class="w-full px-margin-mobile pt-space-md pb-space-lg flex flex-col gap-space-md">
+<!-- Vessel Calibration Card -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">soup_kitchen</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Ceramic Bowl #1</span>
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">21.4cm ⌀ · 650ml Max Volumetric Cap</span>
+</div>
+</div>
+<button class="px-2.5 py-1 rounded-full bg-surface-container-low text-primary font-label-md text-label-md hover:bg-surface-container transition-colors" type="button">
+          Change
+        </button>
+</div>
+<!-- Segment Quick Breakdown Chips -->
+<div class="grid grid-cols-3 gap-space-xs pt-1">
+<div class="bg-surface-container-low p-2 rounded-lg flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">Brown Rice</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">178.5g</span>
+<span class="font-label-sm text-[9px] text-outline">~232 kcal</span>
+</div>
+<div class="bg-surface-container-low p-2 rounded-lg flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">Yellow Dal</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">163.2g</span>
+<span class="font-label-sm text-[9px] text-outline">~195 kcal</span>
+</div>
+<div class="bg-surface-container-low p-2 rounded-lg flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">Spinach Sabzi</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">58.5g</span>
+<span class="font-label-sm text-[9px] text-outline">~62 kcal</span>
+</div>
+</div>
+</div>
+<!-- Meal Timing & Context Selector -->
+<div class="w-full flex flex-col gap-space-xs">
+<div class="flex justify-between items-center px-1">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider font-semibold">Meal Session</span>
+<span class="font-label-sm text-label-sm text-primary font-medium">1:28 PM · Today</span>
+</div>
+<div class="grid grid-cols-4 gap-2">
+<button class="py-2 rounded-lg text-center font-label-md text-label-md text-on-surface bg-surface-container-low hover:bg-surface-container transition-all" type="button">
+          Breakfast
+        </button>
+<button class="py-2 rounded-lg text-center font-label-md text-label-md font-semibold bg-primary text-on-primary shadow-sm transition-all" type="button">
+          Lunch
+        </button>
+<button class="py-2 rounded-lg text-center font-label-md text-label-md text-on-surface bg-surface-container-low hover:bg-surface-container transition-all" type="button">
+          Dinner
+        </button>
+<button class="py-2 rounded-lg text-center font-label-md text-label-md text-on-surface bg-surface-container-low hover:bg-surface-container transition-all" type="button">
+          Snack
+        </button>
+</div>
+</div>
+<!-- Projected Caloric Aggregation Preview -->
+<div class="w-full bg-surface-container-low rounded-xl p-space-md flex items-center justify-between">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface font-bold">489</span>
+<span class="font-label-md text-label-md text-on-surface-variant font-medium self-end pb-1">kcal</span>
+<span class="ml-1 px-1.5 py-0.5 rounded bg-primary-fixed-dim/30 text-primary font-label-sm text-label-sm font-semibold">±18 kcal</span>
+</div>
+<div class="flex items-center gap-3 font-label-sm text-label-sm text-on-surface-variant mt-0.5">
+<span>P: <strong class="text-on-surface font-semibold">18g</strong></span>
+<span>C: <strong class="text-on-surface font-semibold">74g</strong></span>
+<span>F: <strong class="text-on-surface font-semibold">11g</strong></span>
+</div>
+</div>
+<div class="w-12 h-12 rounded-full bg-primary-fixed/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[26px]">donut_small</span>
+</div>
+</div>
+<!-- Primary Action Controls -->
+<div class="w-full flex flex-col gap-2.5 pt-1">
+<button class="w-full py-3.5 px-space-md rounded-full bg-primary text-on-primary font-headline-sm text-headline-sm font-semibold shadow-md active:scale-[0.98] transition-all flex items-center justify-center gap-2" id="btn-confirm" type="button">
+<span>Review & Confirm Estimate</span>
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+<button class="w-full py-2.5 px-space-md rounded-full bg-surface-container text-on-surface font-label-lg text-label-lg font-medium hover:bg-surface-variant transition-colors flex items-center justify-center gap-1.5" id="btn-retake" type="button">
+<span class="material-symbols-outlined text-[18px]">photo_camera</span>
+<span>Retake Photo</span>
+</button>
+</div>
+</div>
+</div>
+<script>
+  // Micro-interaction handlers for Meal Session toggling
+  const mealButtons = document.querySelectorAll('.grid-cols-4 button');
+  mealButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      mealButtons.forEach(b => {
+        b.className = 'py-2 rounded-lg text-center font-label-md text-label-md text-on-surface bg-surface-container-low hover:bg-surface-container transition-all';
+      });
+      btn.className = 'py-2 rounded-lg text-center font-label-md text-label-md font-semibold bg-primary text-on-primary shadow-sm transition-all';
+    });
+  });
+
+  const confirmBtn = document.getElementById('btn-confirm');
+  if (confirmBtn) {
+    confirmBtn.addEventListener('click', function() {
+      const origText = this.innerHTML;
+      this.innerHTML = '<span class="material-symbols-outlined animate-spin text-[20px]">refresh</span> Processing Log...';
+      setTimeout(() => {
+        this.innerHTML = origText;
+      }, 1200);
+    });
+  }
+</script></main></body></html>

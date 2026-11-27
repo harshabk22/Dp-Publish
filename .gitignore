@@ -1,0 +1,51 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local Databases & Runtime Uploads
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+backend/media/
+media/meals/
+data/messmate.db*
+data/uploads/
+
+# Android & Mobile Build Artifacts
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+
+# IDE & OS Files
+.DS_Store
+**/.DS_Store
+.idea/
+*.iml
+.vscode/
+dr_selvam_template_dump.txt

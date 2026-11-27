@@ -1,0 +1,6 @@
+{
+  "name": "MessMate",
+  "description": "Dietary intelligence and calibrated tableware meal tracker with IFCT 2017 & USDA nutrition grounding, BMR floor protection, and interactive nutrition co-pilot.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

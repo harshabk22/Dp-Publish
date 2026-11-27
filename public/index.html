@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+  <meta content="mobile_tab" name="shell-type"/>
+  <title>MessMate — Dietary Intelligence &amp; Meal Tracker</title>
+  <meta name="description" content="Dietary intelligence and calibrated tableware meal tracker with IFCT 2017 &amp; USDA nutrition grounding, BMR floor protection, and interactive nutrition co-pilot."/>
+  <meta property="og:title" content="MessMate — Dietary Intelligence &amp; Meal Tracker"/>
+  <meta property="og:description" content="Dietary intelligence and calibrated tableware meal tracker with IFCT 2017 &amp; USDA nutrition grounding, BMR floor protection, and interactive nutrition co-pilot."/>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#006948",
+            "on-primary": "#ffffff",
+            "primary-container": "#005137",
+            "on-primary-container": "#ffffff",
+            "primary-fixed": "#e6f3ee",
+            "primary-fixed-dim": "#cce7dc",
+            "on-primary-fixed": "#00452f",
+            "on-primary-fixed-variant": "#00452f",
+            "inverse-primary": "#34a87d",
+
+            "secondary": "#1c1c1e",
+            "on-secondary": "#ffffff",
+            "secondary-container": "#f2f2f7",
+            "on-secondary-container": "#1c1c1e",
+            "secondary-fixed": "#e5e5ea",
+            "secondary-fixed-dim": "#d1d1d6",
+            "on-secondary-fixed": "#1c1c1e",
+            "on-secondary-fixed-variant": "#3a3a3c",
+
+            "tertiary": "#b45309",
+            "on-tertiary": "#ffffff",
+            "tertiary-container": "#92400e",
+            "on-tertiary-container": "#ffffff",
+            "tertiary-fixed": "#fef3c7",
+            "tertiary-fixed-dim": "#fde68a",
+            "on-tertiary-fixed": "#78350f",
+            "on-tertiary-fixed-variant": "#92400e",
+
+            "error": "#d92d20",
+            "on-error": "#ffffff",
+            "error-container": "#fee4e2",
+            "on-error-container": "#b42318",
+
+            "surface": "#f2f2f7",
+            "on-surface": "#1c1c1e",
+            "surface-variant": "#e5e5ea",
+            "on-surface-variant": "#636366",
+            "surface-dim": "#e5e5ea",
+            "surface-bright": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f5f5f7",
+            "surface-container": "#e5e5ea",
+            "surface-container-high": "#e5e5ea",
+            "surface-container-highest": "#d1d1d6",
+            "surface-tint": "#006948",
+
+            "inverse-surface": "#1c1c1e",
+            "inverse-on-surface": "#ffffff",
+            "outline": "#8e8e93",
+            "outline-variant": "#d1d1d6",
+            "background": "#f2f2f7",
+            "on-background": "#1c1c1e"
+          },
+          borderRadius: {
+            "DEFAULT": "0.5rem",
+            "lg": "0.75rem",
+            "xl": "1rem",
+            "2xl": "1.25rem",
+            "3xl": "1.5rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "margin": "1.25rem",
+            "margin-mobile": "1rem",
+            "gutter": "0.75rem",
+            "gutter-mobile": "0.75rem"
+          },
+          fontFamily: {
+            "sans": ["-apple-system", "BlinkMacSystemFont", "Inter", "sans-serif"],
+            "mono": ["-apple-system", "BlinkMacSystemFont", "Inter", "sans-serif"],
+            "headline-xl": ["-apple-system", "BlinkMacSystemFont", "Inter", "sans-serif"],
+            "headline-lg": ["-apple-system", "BlinkMacSystemFont", "Inter", "sans-serif"],
+            "headline-md": ["-apple-system", "BlinkMacSystemFont", "Inter", "sans-serif"],
+            "headline-sm": ["-apple-system", "BlinkMacSystemFont", "Inter", "sans-serif"],
+            "body-lg": ["-apple-system", "BlinkMacSystemFont", "Inter", "sans-serif"],
+            "body-md": ["-apple-system", "BlinkMacSystemFont", "Inter", "sans-serif"],
+            "body-sm": ["-apple-system", "BlinkMacSystemFont", "Inter", "sans-serif"],
+            "label-lg": ["-apple-system", "BlinkMacSystemFont", "Inter", "sans-serif"],
+            "label-md": ["-apple-system", "BlinkMacSystemFont", "Inter", "sans-serif"],
+            "label-sm": ["-apple-system", "BlinkMacSystemFont", "Inter", "sans-serif"],
+            "headline-xl-mobile": ["-apple-system", "BlinkMacSystemFont", "Inter", "sans-serif"],
+            "headline-lg-mobile": ["-apple-system", "BlinkMacSystemFont", "Inter", "sans-serif"]
+          },
+          fontSize: {
+            "headline-xl": ["34px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "headline-xl-mobile": ["28px", { lineHeight: "34px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "headline-lg": ["26px", { lineHeight: "32px", letterSpacing: "-0.015em", fontWeight: "700" }],
+            "headline-lg-mobile": ["22px", { lineHeight: "28px", letterSpacing: "-0.015em", fontWeight: "700" }],
+            "headline-md": ["20px", { lineHeight: "26px", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "headline-sm": ["17px", { lineHeight: "22px", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "body-lg": ["16px", { lineHeight: "22px", fontWeight: "400" }],
+            "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+            "body-sm": ["12px", { lineHeight: "17px", fontWeight: "400" }],
+            "label-lg": ["14px", { lineHeight: "18px", fontWeight: "600" }],
+            "label-md": ["13px", { lineHeight: "17px", fontWeight: "500" }],
+            "label-sm": ["12px", { lineHeight: "16px", fontWeight: "500" }]
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="/static/style.css"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2240%22 fill=%22%23006948%22/></svg>">
+</head>
+
+<body class="bg-surface font-sans text-body-md text-on-surface antialiased">
+  <!-- Minimal Frosted Top Bar -->
+  <header id="top-header" class="fixed top-0 inset-x-0 z-50 pt-safe bg-surface/85 backdrop-blur-xl border-b border-outline-variant/50 transition-all">
+    <div class="h-14 px-4 max-w-lg mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0 flex-1" id="header-brand-group">
+        <button id="header-back-btn" aria-label="Back" class="hidden w-9 h-9 flex items-center justify-center rounded-full text-on-surface hover:bg-black/5 shrink-0">
+          <span class="material-symbols-outlined text-[22px]">chevron_left</span>
+        </button>
+        <div class="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0" id="header-logo-icon">
+          <span class="material-symbols-outlined text-[18px]">restaurant</span>
+        </div>
+        <div class="flex flex-col min-w-0 flex-1" id="header-text-container">
+          <span class="text-[18px] text-on-surface leading-tight font-bold tracking-[-0.02em] truncate" id="header-title">MessMate</span>
+          <span class="hidden text-[11px] text-on-surface-variant leading-tight truncate" id="header-subtitle"></span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Hidden unless offline / erroring -->
+        <div id="header-sync-badge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-error-container text-on-error-container text-[11px] font-medium whitespace-nowrap shrink-0">
+          <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-error shrink-0"></span>
+          <span id="sync-status-text">Offline</span>
+        </div>
+        <button type="button" id="btn-header-ask" aria-label="Ask nutrition helper" class="px-3 py-1.5 rounded-full bg-white border border-outline-variant/60 text-primary text-[13px] font-semibold hover:bg-primary-fixed transition-colors shrink-0" onclick="coPilotController.openChat()">
+          Ask
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="w-full max-w-lg mx-auto pt-[calc(4rem+env(safe-area-inset-top,0px))] pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] min-h-screen relative overflow-x-clip">
+
+    <!-- ============================================================== -->
+    <!-- SCREEN 1: TODAY (DASHBOARD)                                    -->
+    <!-- ============================================================== -->
+    <section id="screen-dashboard" class="flex flex-col w-full px-4 pb-6 space-y-4 transition-screen">
+      <!-- Date Switcher & Display Toggle -->
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <div class="flex items-center gap-0.5 bg-white px-1.5 py-1 rounded-full border border-outline-variant/40 min-w-0">
+          <button id="btn-date-prev" aria-label="Previous day" class="w-7 h-7 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface shrink-0" onclick="dashboardController.prevDate()">
+            <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+          </button>
+          <span class="px-2 text-[14px] font-semibold text-on-surface truncate whitespace-nowrap" id="dashboard-date-label">Today</span>
+          <button id="btn-date-next" aria-label="Next day" class="w-7 h-7 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface shrink-0" onclick="dashboardController.nextDate()">
+            <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+          </button>
+        </div>
+        <button type="button" onclick="dashboardController.toggleGentleMode()" class="bg-white px-3 py-1.5 rounded-full border border-outline-variant/40 text-[12px] font-medium text-on-surface-variant hover:text-on-surface shrink-0 whitespace-nowrap">
+          <span id="gentle-mode-pill">Range On</span>
+        </button>
+      </div>
+
+      <!-- Hero Daily Calorie Card -->
+      <div class="bg-white rounded-2xl p-4 border border-outline-variant/35 space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex flex-col space-y-1 min-w-0 flex-1">
+            <span class="text-[13px] text-on-surface-variant font-medium">Today's Intake</span>
+            <div class="flex items-baseline gap-1.5 flex-wrap">
+              <span class="text-[32px] leading-tight text-on-surface tracking-[-0.02em] font-bold tabular-nums" id="dash-consumed-calories">0</span>
+              <span class="text-[14px] text-on-surface-variant font-medium whitespace-nowrap">kcal eaten</span>
+            </div>
+            <span id="dash-calorie-band" class="text-[13px] text-on-surface-variant truncate tabular-nums">Goal: -- kcal</span>
+          </div>
+
+          <div class="relative w-[72px] h-[72px] flex items-center justify-center shrink-0">
+            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 72 72">
+              <circle class="text-surface-container" cx="36" cy="36" fill="none" r="30" stroke="currentColor" stroke-width="6"></circle>
+              <circle id="dash-progress-ring" class="text-primary progress-ring-circle" cx="36" cy="36" fill="none" r="30" stroke="currentColor" stroke-dasharray="188.5" stroke-dashoffset="188.5" stroke-linecap="round" stroke-width="6"></circle>
+            </svg>
+            <div class="absolute flex flex-col items-center justify-center text-center">
+              <span class="text-[14px] font-bold text-on-surface leading-none tabular-nums" id="dash-eaten-percentage">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2.5 border-t border-outline-variant/30 flex items-center justify-between gap-2 text-[12px]">
+          <span class="text-on-surface-variant truncate" id="dash-bmr-floor-text">Daily minimum: -- kcal</span>
+          <span class="text-primary font-medium shrink-0 whitespace-nowrap" id="dash-bmr-status-badge"></span>
+        </div>
+      </div>
+
+      <!-- Compact Macro Strip -->
+      <div class="bg-white rounded-2xl border border-outline-variant/35 divide-y divide-outline-variant/30">
+        <div class="grid grid-cols-2 divide-x divide-outline-variant/30">
+          <div class="p-3.5 min-w-0">
+            <div class="flex items-center justify-between gap-1 mb-1.5">
+              <span class="text-[13px] font-medium text-on-surface">Protein</span>
+              <span class="text-[13px] font-semibold text-on-surface tabular-nums whitespace-nowrap" id="dash-protein-val">0/--g</span>
+            </div>
+            <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+              <div id="dash-protein-bar" class="bg-primary h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <span class="text-[11px] text-outline mt-1 block truncate" id="dash-protein-sub">--</span>
+          </div>
+          <div class="p-3.5 min-w-0">
+            <div class="flex items-center justify-between gap-1 mb-1.5">
+              <span class="text-[13px] font-medium text-on-surface">Carbs</span>
+              <span class="text-[13px] font-semibold text-on-surface tabular-nums whitespace-nowrap" id="dash-carbs-val">0/--g</span>
+            </div>
+            <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+              <div id="dash-carbs-bar" class="bg-primary/75 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <span class="text-[11px] text-outline mt-1 block truncate" id="dash-carbs-sub">--</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 divide-x divide-outline-variant/30">
+          <div class="p-3.5 min-w-0">
+            <div class="flex items-center justify-between gap-1 mb-1.5">
+              <span class="text-[13px] font-medium text-on-surface">Fats</span>
+              <span class="text-[13px] font-semibold text-on-surface tabular-nums whitespace-nowrap" id="dash-fats-val">0/--g</span>
+            </div>
+            <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+              <div id="dash-fats-bar" class="bg-on-surface-variant h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <span class="text-[11px] text-outline mt-1 block truncate" id="dash-fats-sub">--</span>
+          </div>
+          <div class="p-3.5 min-w-0">
+            <div class="flex items-center justify-between gap-1 mb-1.5">
+              <span class="text-[13px] font-medium text-on-surface">Fiber</span>
+              <span class="text-[13px] font-semibold text-on-surface tabular-nums whitespace-nowrap" id="dash-fiber-val">0/--g</span>
+            </div>
+            <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+              <div id="dash-fiber-bar" class="bg-primary/60 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <span class="text-[11px] text-outline mt-1 block truncate" id="dash-fiber-sub">--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Question Card (shown only when needed) -->
+      <div id="micro-question-card" class="hidden bg-white rounded-2xl p-4 border border-primary/25 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-[12px] font-semibold text-primary">Quick check</span>
+            <span id="micro-question-budget" class="hidden text-[11px] text-outline tabular-nums"></span>
+          </div>
+          <button type="button" class="text-[12px] text-on-surface-variant hover:text-on-surface" onclick="dashboardController.dismissQuestion()">Skip</button>
+        </div>
+        <h4 class="text-[14px] text-on-surface font-medium"></h4>
+        <div class="flex items-center gap-2 flex-wrap"></div>
+      </div>
+
+      <!-- Today's Meals Grouped List -->
+      <div class="flex flex-col space-y-2">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[16px] text-on-surface font-semibold tracking-[-0.01em]">Meals</span>
+          <span class="text-[12px] text-outline" id="dash-meals-count">Loading...</span>
+        </div>
+
+        <div id="dash-meals-timeline" class="flex flex-col space-y-2.5">
+          <div class="bg-white rounded-2xl p-4 text-center text-[13px] text-outline border border-outline-variant/35">
+            Loading meals...
+          </div>
+        </div>
+      </div>
+
+      <!-- Simple Dinner Ideas Card (shown when relevant) -->
+      <div id="dinner-gap-card" class="hidden bg-white border border-outline-variant/35 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col">
+          <span class="text-[15px] text-on-surface font-semibold">Dinner Ideas</span>
+          <p class="text-on-surface-variant text-[13px] leading-relaxed mt-1" id="dinner-gap-desc"></p>
+        </div>
+        <div class="flex flex-col gap-2">
+          <button id="btn-log-rajma" class="bg-primary text-on-primary hover:bg-primary-container px-4 py-2.5 rounded-full text-[13px] font-semibold text-center" onclick="dashboardController.logRajmaDinner()">
+            <span id="btn-log-rajma-text" class="truncate">Log Suggested Dinner</span>
+          </button>
+          <button id="btn-gap-alt" class="hidden bg-surface-container-low text-on-surface hover:bg-surface-container px-4 py-2.5 rounded-full text-[13px] font-medium text-center" onclick="dashboardController.logAltDinner()">
+            <span id="btn-gap-alt-text" class="truncate">Alternative Option</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Hidden state elements retained cleanly for JS sync compatibility -->
+      <div class="hidden" aria-hidden="true">
+        <span id="dash-active-vessel-badge"></span>
+        <span id="dash-active-vessel-name"></span>
+        <span id="dash-active-vessel-sub"></span>
+        <span id="dash-active-vessel-status"></span>
+        <span id="dash-active-vessel-vol"></span>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- SCREEN 2: LOG MEAL (TYPE OR PHOTO)                             -->
+    <!-- ============================================================== -->
+    <section id="screen-capture" class="hidden flex-col w-full px-4 pt-2 pb-6 space-y-3 transition-screen">
+      <!-- Quick Type Meal Card (fast logging first) -->
+      <div class="bg-white rounded-2xl p-3.5 border border-outline-variant/35 space-y-2">
+        <label for="quick-text-meal-input" class="text-[14px] font-semibold text-on-surface block">Type a Meal</label>
+        <form class="flex items-center gap-2" onsubmit="event.preventDefault(); captureController.submitTextMeal();">
+          <input type="text" id="quick-text-meal-input" placeholder="e.g. 2 rotis and 1 bowl dal" class="flex-1 min-w-0 bg-surface-container-low rounded-xl px-3.5 py-2 text-[14px] text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary"/>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-primary text-on-primary text-[14px] font-semibold shrink-0 whitespace-nowrap">Add</button>
+        </form>
+      </div>
+
+      <!-- Meal Time & Place -->
+      <div class="bg-white rounded-2xl p-3.5 border border-outline-variant/35 space-y-2.5">
+        <div class="flex justify-between items-center">
+          <span class="text-[13px] font-semibold text-on-surface">Meal &amp; Setting</span>
+          <span class="text-[12px] text-outline" id="capture-time-stamp">Now</span>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5" id="meal-slot-buttons">
+          <button class="py-1.5 px-1 rounded-xl text-center text-[12px] text-on-surface bg-surface-container-low hover:bg-surface-container min-w-0 truncate" data-slot="breakfast" type="button" onclick="captureController.selectSlot('breakfast')">Breakfast</button>
+          <button class="py-1.5 px-1 rounded-xl text-center text-[12px] font-semibold bg-primary text-on-primary min-w-0 truncate" data-slot="lunch" type="button" onclick="captureController.selectSlot('lunch')">Lunch</button>
+          <button class="py-1.5 px-1 rounded-xl text-center text-[12px] text-on-surface bg-surface-container-low hover:bg-surface-container min-w-0 truncate" data-slot="dinner" type="button" onclick="captureController.selectSlot('dinner')">Dinner</button>
+          <button class="py-1.5 px-1 rounded-xl text-center text-[12px] text-on-surface bg-surface-container-low hover:bg-surface-container min-w-0 truncate" data-slot="snack" type="button" onclick="captureController.selectSlot('snack')">Snack</button>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5" id="dining-context-buttons">
+          <button class="py-1.5 px-1 rounded-xl text-center text-[12px] font-semibold bg-secondary text-on-secondary min-w-0 truncate" data-context="personal_home" type="button" onclick="captureController.selectContext('personal_home')">Home</button>
+          <button class="py-1.5 px-1 rounded-xl text-center text-[12px] text-on-surface bg-surface-container-low hover:bg-surface-container min-w-0 truncate" data-context="personal_office" type="button" onclick="captureController.selectContext('personal_office')">Mess / Office</button>
+          <button class="py-1.5 px-1 rounded-xl text-center text-[12px] text-on-surface bg-surface-container-low hover:bg-surface-container min-w-0 truncate" data-context="commercial" type="button" onclick="captureController.selectContext('commercial')">Eating Out</button>
+        </div>
+      </div>
+
+      <!-- Clean Photo Capture Card -->
+      <div class="bg-white rounded-2xl overflow-hidden border border-outline-variant/35">
+        <div class="relative w-full aspect-[16/10] bg-inverse-surface overflow-hidden">
+          <video id="camera-video" class="w-full h-full object-cover" autoplay playsinline muted></video>
+          <img id="capture-image-preview" class="hidden w-full h-full object-cover" alt="Selected meal photo"/>
+
+          <div id="capture-camera-placeholder" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center px-6 text-white/80 pointer-events-none z-10">
+            <span class="material-symbols-outlined text-[40px] mb-1 opacity-80">photo_camera</span>
+            <span class="text-[13px] font-medium">Use camera or choose a photo below</span>
+          </div>
+
+          <div class="hidden" aria-hidden="true">
+            <span id="hud-vessel-name"></span>
+            <span id="hud-vessel-status"></span>
+            <span id="hud-pitch-display"></span>
+          </div>
+
+          <canvas id="capture-canvas" class="hidden"></canvas>
+
+          <div id="capture-loading-overlay" class="hidden absolute inset-0 bg-inverse-surface/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-3 z-20">
+            <span class="material-symbols-outlined text-white text-[36px] animate-spin">progress_activity</span>
+            <span class="text-[16px] text-white font-semibold">Checking your meal...</span>
+            <p class="text-[13px] text-white/75">Looking at dishes and portions</p>
+          </div>
+        </div>
+
+        <div class="p-4 space-y-3">
+          <!-- Quiet tilt hint & source status -->
+          <div class="flex items-center justify-between text-[12px] text-on-surface-variant">
+            <button type="button" onclick="captureController.requestGyroPermission()" class="flex items-center gap-1.5 min-w-0" id="telemetry-quality-chip">
+              <span class="w-1.5 h-1.5 rounded-full bg-outline shrink-0" id="telemetry-quality-dot"></span>
+              <span id="telemetry-quality-val" class="truncate">Hold phone slightly tilted above plate</span>
+            </button>
+            <span id="capture-source-status" class="shrink-0 text-outline">Ready</span>
+          </div>
+
+          <!-- Optional Bowl Selector -->
+          <div class="pt-1 border-t border-outline-variant/30 space-y-1.5">
+            <div class="flex items-center justify-between text-[12px]">
+              <label for="capture-vessel-select" class="font-medium text-on-surface">Bowl used (optional)</label>
+              <button class="text-primary font-medium" type="button" onclick="appRouter.navigate('my-vessels')">Manage Bowls</button>
+            </div>
+            <select id="capture-vessel-select" class="w-full bg-surface-container-low rounded-xl px-3 py-2 text-[13px] text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary" onchange="captureController.onVesselChange(this.value)">
+              <option value="">None / Not using a saved bowl</option>
+            </select>
+            <span class="text-[11px] text-outline block truncate" id="capture-vessel-meta">Only pick a bowl if it is in the photo</span>
+          </div>
+
+          <button id="btn-snap-meal" class="w-full py-3 px-4 rounded-full bg-primary text-on-primary text-[15px] font-semibold flex items-center justify-center gap-2" type="button" onclick="captureController.snapAndAnalyze()">
+            <span class="material-symbols-outlined text-[20px]">photo_camera</span>
+            <span id="btn-snap-meal-text">Analyze Meal Photo</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-retake" class="w-full py-2.5 px-3 rounded-full bg-surface-container-low text-on-surface text-[13px] font-medium flex items-center justify-center gap-1.5" type="button" onclick="captureController.toggleCamera()">
+              <span class="material-symbols-outlined text-[18px]">videocam</span>
+              <span id="btn-camera-text">Camera</span>
+            </button>
+            <label class="w-full py-2.5 px-3 rounded-full bg-surface-container-low text-on-surface text-[13px] font-medium flex items-center justify-center gap-1.5 cursor-pointer text-center">
+              <span class="material-symbols-outlined text-[18px]">photo_library</span>
+              <span>Choose Photo</span>
+              <input type="file" id="capture-file-input" accept="image/*" class="hidden" onchange="captureController.handleFileUpload(event)"/>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- SCREEN 3: MY BOWLS (VESSELS)                                   -->
+    <!-- ============================================================== -->
+    <section id="screen-vessels" class="hidden flex-col w-full px-4 pt-2 pb-6 space-y-4 transition-screen">
+      <div class="flex flex-col gap-1">
+        <h1 class="text-[22px] text-on-surface font-bold tracking-[-0.015em]">My Bowls &amp; Plates</h1>
+        <p class="text-[13px] text-on-surface-variant">Save your regular home bowls once for more consistent portion sizes.</p>
+      </div>
+
+      <button class="w-full py-3.5 px-4 rounded-2xl bg-primary text-on-primary font-semibold text-[15px] flex items-center justify-center gap-2" onclick="vesselsController.openRegisterModal()">
+        <span class="material-symbols-outlined text-[20px]">add</span>
+        <span>Add a Bowl or Plate</span>
+      </button>
+
+      <input type="file" id="vessel-calibration-file-input" accept="image/*" class="hidden"/>
+
+      <div class="hidden" aria-hidden="true">
+        <span id="stats-active-vessels"></span>
+        <span id="stats-avg-precision"></span>
+        <span id="stats-pending-vessels"></span>
+      </div>
+
+      <div class="flex flex-col gap-2.5" id="vessels-card-list">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[15px] text-on-surface font-semibold" id="vessels-list-title">Saved Bowls</span>
+          <button class="text-[13px] text-primary font-medium" onclick="vesselsController.toggleFilter()">
+            <span id="vessels-filter-label">All</span>
+          </button>
+        </div>
+        <div id="vessels-empty-state" class="bg-white rounded-2xl p-4 text-center text-[13px] text-outline border border-outline-variant/35">
+          Loading saved bowls...
+        </div>
+      </div>
+
+      <!-- Quiet Printable Size Card Footer -->
+      <div class="bg-white rounded-2xl p-4 border border-outline-variant/35 flex items-center justify-between gap-3">
+        <div class="flex flex-col min-w-0">
+          <span class="text-[14px] text-on-surface font-semibold">Measure Width by Photo</span>
+          <span class="text-[12px] text-on-surface-variant">Print this A4 sheet and place your bowl beside it.</span>
+        </div>
+        <button class="px-3.5 py-2 rounded-full bg-surface-container-low text-on-surface text-[13px] font-medium shrink-0" onclick="vesselsController.downloadCalibrationCard()">
+          Get PDF
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- SCREEN 4: MEAL SUMMARY (REVIEW)                                -->
+    <!-- ============================================================== -->
+    <section id="screen-review" class="hidden flex-col w-full px-4 pt-2 pb-6 space-y-4 transition-screen">
+      <!-- Meal Header -->
+      <div class="bg-white rounded-2xl p-4 border border-outline-variant/35 flex items-center gap-3.5">
+        <div class="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-surface-container-low flex items-center justify-center">
+          <span class="material-symbols-outlined text-outline text-[26px]" id="review-thumbnail-placeholder">restaurant</span>
+          <img id="review-meal-thumbnail" class="hidden w-full h-full object-cover" alt="Meal photo"/>
+          <div id="review-vessel-badge" class="hidden">
+            <span id="review-vessel-badge-text"></span>
+          </div>
+        </div>
+        <div class="flex flex-col min-w-0 flex-1">
+          <span class="text-[12px] text-primary font-medium" id="review-status-badge">Ready</span>
+          <h2 class="text-[17px] text-on-surface font-semibold truncate" id="review-meal-title">Meal Details</h2>
+          <span class="text-[13px] text-on-surface-variant mt-0.5" id="review-components-classified">0 items</span>
+        </div>
+      </div>
+
+      <!-- Optional Clarification Question -->
+      <div id="review-question-card" class="hidden bg-white rounded-2xl p-4 border border-primary/25 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-[12px] font-semibold text-primary">Quick check</span>
+            <span id="review-question-budget" class="hidden text-[11px] text-outline tabular-nums"></span>
+          </div>
+          <button type="button" class="text-[12px] text-on-surface-variant hover:text-on-surface" onclick="dashboardController.dismissQuestion()">Skip</button>
+        </div>
+        <h4 id="review-question-prompt" class="text-[14px] text-on-surface font-medium"></h4>
+        <div id="review-question-options" class="flex items-center gap-2 flex-wrap"></div>
+      </div>
+
+      <!-- Dishes List -->
+      <div class="flex flex-col gap-2.5" id="review-components-list">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-[15px] text-on-surface font-semibold">Dishes</h3>
+          <span class="text-[12px] text-outline" id="review-uncertainty-badge"></span>
+        </div>
+
+        <div id="review-empty-state" class="bg-white rounded-2xl p-4 text-center text-[13px] text-outline border border-outline-variant/35">
+          No dishes in this meal yet.
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1" id="review-action-row">
+          <button class="bg-white hover:bg-surface-container-low text-on-surface rounded-xl py-2.5 px-3 text-[13px] font-medium border border-outline-variant/40 text-center" onclick="reviewController.openAddMissingModal()" type="button">
+            + Add Dish
+          </button>
+          <button class="bg-white hover:bg-surface-container-low text-on-surface rounded-xl py-2.5 px-3 text-[13px] font-medium border border-outline-variant/40 text-center" onclick="reviewController.openScaleSyncModal()" type="button">
+            Enter Scale Weight
+          </button>
+        </div>
+      </div>
+
+      <!-- Second Helpings (cleanly inside Meal Summary instead of Home feed) -->
+      <div id="review-refill-section" class="bg-white rounded-2xl p-3.5 border border-outline-variant/35 space-y-2">
+        <span class="text-[12px] text-on-surface-variant font-medium block">Add Second Helping</span>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" onclick="reviewController.addReviewRefill('roti')" class="px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-[12px] font-medium text-on-surface">+1 Roti</button>
+          <button type="button" onclick="reviewController.addReviewRefill('dal')" class="px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-[12px] font-medium text-on-surface">+½ Bowl Dal</button>
+          <button type="button" onclick="reviewController.addReviewRefill('rice')" class="px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-[12px] font-medium text-on-surface">+1 Bowl Rice</button>
+        </div>
+      </div>
+
+      <!-- Clean Nutrition Totals -->
+      <div class="bg-white rounded-2xl p-4 border border-outline-variant/35 space-y-3.5">
+        <div class="flex items-baseline justify-between">
+          <div>
+            <span class="text-[13px] text-on-surface-variant block">Total Energy</span>
+            <div class="flex items-baseline gap-1 mt-0.5 tabular-nums">
+              <span class="text-[28px] text-on-surface font-bold tracking-[-0.02em]" id="grand-total-cal">0</span>
+              <span class="text-[14px] text-on-surface-variant font-medium">kcal</span>
+            </div>
+          </div>
+          <p class="text-[12px] text-outline text-right max-w-[55%]" id="review-uncertainty-text"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-outline-variant/30 tabular-nums">
+          <div class="bg-surface-container-low p-2.5 rounded-xl">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-[12px] text-on-surface-variant">Protein</span>
+              <span class="text-[13px] font-semibold text-on-surface" id="grand-total-pro">0.0g</span>
+            </div>
+            <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+              <div class="bg-primary h-full rounded-full transition-all duration-300" id="bar-pro" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div class="bg-surface-container-low p-2.5 rounded-xl">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-[12px] text-on-surface-variant">Carbs</span>
+              <span class="text-[13px] font-semibold text-on-surface" id="grand-total-carb">0.0g</span>
+            </div>
+            <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+              <div class="bg-primary/75 h-full rounded-full transition-all duration-300" id="bar-carb" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div class="bg-surface-container-low p-2.5 rounded-xl">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-[12px] text-on-surface-variant">Fat</span>
+              <span class="text-[13px] font-semibold text-on-surface" id="grand-total-fat">0.0g</span>
+            </div>
+            <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+              <div class="bg-on-surface-variant h-full rounded-full transition-all duration-300" id="bar-fat" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div class="bg-surface-container-low p-2.5 rounded-xl">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-[12px] text-on-surface-variant">Fiber</span>
+              <span class="text-[13px] font-semibold text-on-surface" id="grand-total-fiber">0.0g</span>
+            </div>
+            <div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+              <div class="bg-primary/60 h-full rounded-full transition-all duration-300" id="bar-fiber" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-[12px] text-on-surface-variant pt-1" id="review-target-impact"></p>
+      </div>
+
+      <!-- Primary Log Action -->
+      <div class="flex flex-col gap-2 pt-1">
+        <button class="w-full bg-primary hover:bg-primary-container text-on-primary py-3.5 rounded-full text-[15px] font-semibold" onclick="reviewController.logMealFinal()" type="button">
+          Log Meal
+        </button>
+        <button id="btn-delete-review-meal" class="text-error text-[13px] font-medium py-2 rounded-full" onclick="reviewController.deleteCurrentMeal()" type="button">
+          Delete Meal
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- SCREEN 5: PROFILE & PREFERENCES                                -->
+    <!-- ============================================================== -->
+    <section id="screen-profile" class="hidden flex-col w-full px-4 pt-2 pb-6 space-y-4 transition-screen">
+      <h1 class="text-[22px] text-on-surface font-bold tracking-[-0.015em]">Profile &amp; Goals</h1>
+
+      <!-- Account -->
+      <div class="bg-white rounded-2xl p-4 border border-outline-variant/35 flex items-center justify-between gap-2">
+        <div class="flex flex-col min-w-0">
+          <span class="text-[11px] text-outline">Account</span>
+          <span class="text-[14px] text-on-surface font-medium truncate" id="prof-account-email">Not signed in</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btn-open-auth" class="px-3.5 py-1.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold" onclick="authController.openModal()">Sign In</button>
+          <button type="button" id="btn-sign-out" class="hidden px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface text-[13px] font-medium" onclick="authController.logout()">Sign Out</button>
+        </div>
+      </div>
+
+      <!-- About You & Daily Goals (Unified Save) -->
+      <div class="bg-white rounded-2xl p-4 border border-outline-variant/35 flex flex-col gap-3.5">
+        <span class="text-[16px] text-on-surface font-semibold">Personal Details</span>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1">Age</label>
+            <input type="number" id="prof-age" placeholder="24" class="w-full bg-surface-container-low rounded-xl p-2.5 text-[14px] text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary tabular-nums" onchange="profileController.recalculateBMR()"/>
+          </div>
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1">Gender</label>
+            <select id="prof-sex" class="w-full bg-surface-container-low rounded-xl p-2.5 text-[14px] text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary" onchange="profileController.recalculateBMR()">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1">Height (cm)</label>
+            <input type="number" id="prof-height" placeholder="175" class="w-full bg-surface-container-low rounded-xl p-2.5 text-[14px] text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary tabular-nums" onchange="profileController.recalculateBMR()"/>
+          </div>
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1">Weight (kg)</label>
+            <input type="number" id="prof-weight" step="0.1" placeholder="68" class="w-full bg-surface-container-low rounded-xl p-2.5 text-[14px] text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary tabular-nums" onchange="profileController.recalculateBMR()"/>
+          </div>
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1">Activity</label>
+            <select id="prof-activity" class="w-full bg-surface-container-low rounded-xl p-2.5 text-[13px] text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary">
+              <option value="sedentary">Light / Desk</option>
+              <option value="light">Lightly Active</option>
+              <option value="moderate">Moderate</option>
+              <option value="active">Active</option>
+              <option value="very_active">Very Active</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1">Goal</label>
+            <select id="prof-goal" class="w-full bg-surface-container-low rounded-xl p-2.5 text-[13px] text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary">
+              <option value="maintain">Maintain Weight</option>
+              <option value="lose">Lose Weight</option>
+              <option value="gain">Gain Weight</option>
+              <option value="awareness">Eat Mindfully</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1">Diet</label>
+            <select id="prof-diet-type" class="w-full bg-surface-container-low rounded-xl p-2.5 text-[13px] text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary">
+              <option value="veg">Vegetarian</option>
+              <option value="eggetarian">Eggetarian</option>
+              <option value="non_veg">Non-Vegetarian</option>
+              <option value="vegan">Vegan</option>
+              <option value="jain">Jain</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1">Region</label>
+            <input type="text" id="prof-region" placeholder="India" class="w-full bg-surface-container-low rounded-xl p-2.5 text-[13px] text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary"/>
+          </div>
+          <div class="col-span-2">
+            <label class="text-[12px] text-on-surface-variant block mb-1">Allergies (optional)</label>
+            <input type="text" id="prof-allergies" placeholder="e.g. peanuts, dairy" class="w-full bg-surface-container-low rounded-xl p-2.5 text-[13px] text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary"/>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-outline-variant/30 space-y-2.5">
+          <div class="flex items-center justify-between text-[13px]">
+            <span class="text-on-surface-variant">Safe Daily Minimum</span>
+            <span class="font-semibold text-on-surface tabular-nums" id="prof-bmr-display">-- kcal</span>
+          </div>
+          <p class="text-[12px] text-outline" id="prof-bmr-guard-text">Daily goals stay safely above your body's resting energy needs.</p>
+          <span class="hidden" id="prof-bmr-formula"></span>
+
+          <div class="grid grid-cols-4 gap-2 text-center pt-1 tabular-nums">
+            <div class="p-2 rounded-xl bg-surface-container-low">
+              <span class="text-[11px] text-outline block">Calories</span>
+              <span class="text-[13px] font-semibold text-on-surface" id="prof-goal-kcal">--</span>
+            </div>
+            <div class="p-2 rounded-xl bg-surface-container-low">
+              <span class="text-[11px] text-outline block">Protein</span>
+              <span class="text-[13px] font-semibold text-on-surface" id="prof-goal-pro">--</span>
+            </div>
+            <div class="p-2 rounded-xl bg-surface-container-low">
+              <span class="text-[11px] text-outline block">Carbs</span>
+              <span class="text-[13px] font-semibold text-on-surface" id="prof-goal-carb">--</span>
+            </div>
+            <div class="p-2 rounded-xl bg-surface-container-low">
+              <span class="text-[11px] text-outline block">Fat</span>
+              <span class="text-[13px] font-semibold text-on-surface" id="prof-goal-fat">--</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="w-full py-3 rounded-full bg-primary text-on-primary text-[15px] font-semibold" onclick="profileController.saveProfile()">
+          Save Changes
+        </button>
+      </div>
+
+      <!-- Weekly Summary -->
+      <div id="weekly-digest-card" class="bg-white rounded-2xl p-4 border border-outline-variant/35 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[16px] text-on-surface font-semibold">This Week</h3>
+          <button type="button" onclick="profileController.loadWeeklyDigest()" class="text-[13px] text-primary font-medium">Refresh</button>
+        </div>
+        <div id="weekly-digest-body" class="text-[13px] text-on-surface-variant">Loading weekly summary...</div>
+      </div>
+
+      <!-- Collapsible Accuracy Details -->
+      <details class="bg-white rounded-2xl border border-outline-variant/35 p-4">
+        <summary class="text-[14px] font-semibold text-on-surface cursor-pointer list-none flex items-center justify-between">
+          <span>Portion Tracking Accuracy</span>
+          <span class="text-[12px] text-primary font-medium">Details</span>
+        </summary>
+        <div id="accuracy-card-body" class="text-[13px] pt-3 mt-2 border-t border-outline-variant/30">Loading...</div>
+      </details>
+
+      <!-- Privacy & Account Controls -->
+      <div class="bg-white rounded-2xl p-4 border border-outline-variant/35 space-y-3">
+        <h3 class="text-[16px] text-on-surface font-semibold">Privacy &amp; Data</h3>
+        <div class="space-y-2 text-[13px]">
+          <label class="flex items-center justify-between gap-2 bg-surface-container-low rounded-xl p-3">
+            <span class="text-on-surface">Save my meals &amp; bowl settings</span>
+            <input type="checkbox" id="consent-core_logging" class="rounded text-primary" onchange="profileController.toggleConsent('core_logging', this.checked)"/>
+          </label>
+          <label class="flex items-center justify-between gap-2 bg-surface-container-low rounded-xl p-3">
+            <span class="text-on-surface">Help improve portion estimates</span>
+            <input type="checkbox" id="consent-model_improvement" class="rounded text-primary" onchange="profileController.toggleConsent('model_improvement', this.checked)"/>
+          </label>
+          <label class="flex items-center justify-between gap-2 bg-surface-container-low rounded-xl p-3">
+            <span class="text-on-surface">Share anonymous nutrition statistics</span>
+            <input type="checkbox" id="consent-research_dataset" class="rounded text-primary" onchange="profileController.toggleConsent('research_dataset', this.checked)"/>
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="profileController.exportUserData()" class="py-2.5 px-3 rounded-full bg-surface-container-low text-on-surface text-[13px] font-medium">Download Data</button>
+          <button type="button" onclick="profileController.deleteAccount()" class="py-2.5 px-3 rounded-full bg-error-container text-on-error-container text-[13px] font-medium">Delete Account</button>
+        </div>
+        <p class="text-[11px] text-outline text-center pt-1">Food values referenced from IFCT &amp; USDA nutrition tables.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimal Frosted Bottom Navigation -->
+  <nav id="bottom-nav" class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-white/85 backdrop-blur-xl border-t border-outline-variant/50">
+    <div class="grid grid-cols-4 items-center h-16 px-1 max-w-lg mx-auto">
+      <a id="nav-tab-dashboard" class="flex flex-col items-center justify-center h-full min-w-0 px-1 text-primary font-semibold cursor-pointer" data-path="dashboard" onclick="appRouter.navigate('dashboard')">
+        <span class="material-symbols-outlined text-[22px]">home</span>
+        <span class="text-[11px] leading-none mt-1 truncate">Today</span>
+      </a>
+
+      <a id="nav-tab-analyze" class="flex flex-col items-center justify-center h-full min-w-0 px-1 text-on-surface-variant cursor-pointer" data-path="analyze-meal" onclick="appRouter.navigate('analyze-meal')">
+        <span class="material-symbols-outlined text-[22px]">photo_camera</span>
+        <span class="text-[11px] leading-none mt-1 truncate">Log Meal</span>
+      </a>
+
+      <a id="nav-tab-vessels" class="flex flex-col items-center justify-center h-full min-w-0 px-1 text-on-surface-variant cursor-pointer" data-path="my-vessels" onclick="appRouter.navigate('my-vessels')">
+        <span class="material-symbols-outlined text-[22px]">soup_kitchen</span>
+        <span class="text-[11px] leading-none mt-1 truncate">My Bowls</span>
+      </a>
+
+      <a id="nav-tab-profile" class="flex flex-col items-center justify-center h-full min-w-0 px-1 text-on-surface-variant cursor-pointer" data-path="profile-targets" onclick="appRouter.navigate('profile-targets')">
+        <span class="material-symbols-outlined text-[22px]">person</span>
+        <span class="text-[11px] leading-none mt-1 truncate">Profile</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- ============================================================== -->
+  <!-- MODALS                                                         -->
+  <!-- ============================================================== -->
+
+  <!-- Modal 1: Nutrition Helper -->
+  <div id="modal-copilot" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl flex flex-col max-h-[85vh] overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-outline-variant/40 flex items-center justify-between">
+        <h3 class="text-[17px] font-semibold text-on-surface">Nutrition Helper</h3>
+        <button class="w-8 h-8 rounded-full hover:bg-surface-container-low flex items-center justify-center text-outline" onclick="coPilotController.closeChat()">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <div id="copilot-messages" class="flex-1 p-4 overflow-y-auto space-y-3 min-h-[220px]">
+        <div class="bg-surface-container-low p-3 rounded-2xl text-on-surface max-w-[85%] text-[14px] leading-relaxed">
+          Ask about your meals today, protein remaining, or simple dinner ideas.
+        </div>
+      </div>
+
+      <div class="p-3.5 border-t border-outline-variant/40 bg-white flex flex-col gap-2">
+        <div class="flex items-center flex-wrap gap-1.5">
+          <button class="bg-surface-container-low px-3 py-1 rounded-full text-on-surface text-[12px] font-medium" onclick="coPilotController.sendMessage('How much protein do I have left today?')">Protein left?</button>
+          <button class="bg-surface-container-low px-3 py-1 rounded-full text-on-surface text-[12px] font-medium" onclick="coPilotController.sendMessage('Suggest a balanced high-protein dinner')">Dinner ideas?</button>
+          <button class="bg-surface-container-low px-3 py-1 rounded-full text-on-surface text-[12px] font-medium" onclick="coPilotController.sendMessage('Summarize my intake today')">Daily summary</button>
+        </div>
+        <form class="flex items-center gap-2" onsubmit="event.preventDefault(); coPilotController.submitInput();">
+          <input type="text" id="copilot-input" placeholder="Ask a question..." class="flex-1 bg-surface-container-low rounded-full px-4 py-2.5 text-[14px] text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary"/>
+          <button type="submit" class="px-4 py-2.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Add Bowl or Plate -->
+  <div id="modal-register-vessel" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl p-4 flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[18px] font-semibold text-on-surface">Add Bowl or Plate</h3>
+        <button class="w-8 h-8 rounded-full hover:bg-surface-container-low flex items-center justify-center text-outline" onclick="vesselsController.closeRegisterModal()">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <form onsubmit="event.preventDefault(); vesselsController.submitNewVessel(false);" class="flex flex-col gap-3">
+        <div>
+          <label class="text-[12px] text-on-surface-variant block mb-1.5">Quick Size Presets</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="vesselsController.applyPreset('katori')" class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface text-[12px] font-medium hover:bg-primary-fixed">Small Katori</button>
+            <button type="button" onclick="vesselsController.applyPreset('medium_bowl')" class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface text-[12px] font-medium hover:bg-primary-fixed">Medium Bowl</button>
+            <button type="button" onclick="vesselsController.applyPreset('large_bowl')" class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface text-[12px] font-medium hover:bg-primary-fixed">Large Bowl</button>
+            <button type="button" onclick="vesselsController.applyPreset('plate')" class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface text-[12px] font-medium hover:bg-primary-fixed">Dinner Plate</button>
+            <button type="button" onclick="vesselsController.applyPreset('glass')" class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface text-[12px] font-medium hover:bg-primary-fixed">Glass</button>
+            <button type="button" onclick="vesselsController.applyPreset('thali')" class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface text-[12px] font-medium hover:bg-primary-fixed">Thali</button>
+          </div>
+        </div>
+        <div>
+          <label class="text-[12px] text-on-surface-variant block mb-1">Name</label>
+          <input type="text" id="new-vessel-name" required placeholder="e.g. Steel Dal Bowl" class="w-full bg-surface-container-low rounded-xl p-2.5 text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary text-[14px]"/>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1">Shape</label>
+            <select id="new-vessel-topology" class="w-full bg-surface-container-low rounded-xl p-2.5 text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary text-[13px]">
+              <option value="parabolic_bowl">Deep Bowl</option>
+              <option value="conical_frustum">Tapered Bowl</option>
+              <option value="cylindrical">Glass / Mug</option>
+              <option value="shallow_plate">Plate</option>
+              <option value="multi_compartment_thali">Thali Plate</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1">Label (optional)</label>
+            <input type="text" id="new-vessel-code" placeholder="e.g. Home" class="w-full bg-surface-container-low rounded-xl p-2.5 text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary text-[14px]"/>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1">Width (cm)</label>
+            <input type="number" step="0.1" min="1" max="60" id="new-vessel-rim" required placeholder="11.5" class="w-full bg-surface-container-low rounded-xl p-2.5 text-on-surface border border-outline-variant/60 text-[14px] tabular-nums"/>
+          </div>
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1">Base (cm, optional)</label>
+            <input type="number" step="0.1" min="0.1" max="60" id="new-vessel-base" placeholder="optional" class="w-full bg-surface-container-low rounded-xl p-2.5 text-on-surface border border-outline-variant/60 text-[14px] tabular-nums"/>
+          </div>
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1">Depth (cm)</label>
+            <input type="number" step="0.1" min="0.5" max="40" id="new-vessel-depth" oninput="if(this.value){var c=document.getElementById('new-vessel-capacity');if(c)c.value='';}" placeholder="4.5" class="w-full bg-surface-container-low rounded-xl p-2.5 text-on-surface border border-outline-variant/60 text-[14px] tabular-nums"/>
+          </div>
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1">Or Known Capacity (ml)</label>
+            <input type="number" step="5" min="10" max="10000" id="new-vessel-capacity" oninput="if(this.value){var d=document.getElementById('new-vessel-depth');if(d)d.value='';}" placeholder="250" class="w-full bg-surface-container-low rounded-xl p-2.5 text-on-surface border border-outline-variant/60 text-[14px] tabular-nums"/>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2 pt-1">
+          <button type="button" onclick="vesselsController.submitNewVessel(true)" class="w-full py-3 rounded-full bg-primary text-on-primary text-[15px] font-semibold">Save &amp; Measure by Photo</button>
+          <button type="submit" class="w-full py-2.5 rounded-full bg-surface-container-low text-on-surface text-[13px] font-medium">Save Without Photo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Add Dish to Meal -->
+  <div id="modal-add-missing" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl p-4 flex flex-col gap-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[18px] font-semibold text-on-surface">Add Dish</h3>
+        <button class="w-8 h-8 rounded-full hover:bg-surface-container-low flex items-center justify-center text-outline" onclick="reviewController.closeAddMissingModal()">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <form onsubmit="event.preventDefault(); reviewController.submitCustomSupplementalItem();" class="flex flex-col gap-3">
+        <div>
+          <label class="text-[12px] text-on-surface-variant block mb-1" for="supp-dish-name">Dish or ingredient</label>
+          <input type="text" id="supp-dish-name" required minlength="2" placeholder="e.g. Ghee, Curd, Phulka Roti" class="w-full bg-surface-container-low rounded-xl px-3.5 py-2.5 text-[14px] text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary"/>
+        </div>
+        <div>
+          <label class="text-[12px] text-on-surface-variant block mb-1" for="supp-grams">Weight (g)</label>
+          <input type="number" id="supp-grams" required min="1" step="0.5" placeholder="e.g. 100" class="w-full bg-surface-container-low rounded-xl px-3.5 py-2.5 text-[14px] text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary tabular-nums"/>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-full bg-primary text-on-primary text-[14px] font-semibold">Add to Meal</button>
+      </form>
+      <div class="flex flex-col gap-1.5 border-t border-outline-variant/30 pt-2.5">
+        <span class="text-[11px] text-outline">Common additions</span>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" class="p-2 rounded-xl bg-surface-container-low text-[12px] font-medium text-on-surface" onclick="reviewController.addSupplementalItem('Pure Cow Ghee', 5)">+ Ghee (5g)</button>
+          <button type="button" class="p-2 rounded-xl bg-surface-container-low text-[12px] font-medium text-on-surface" onclick="reviewController.addSupplementalItem('Phulka Roti', 30)">+ 1 Roti (30g)</button>
+          <button type="button" class="p-2 rounded-xl bg-surface-container-low text-[12px] font-medium text-on-surface" onclick="reviewController.addSupplementalItem('Curd (Dahi)', 100)">+ Curd (100g)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Sign In / Register -->
+  <div id="modal-auth" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl p-5 flex flex-col gap-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[18px] font-semibold text-on-surface" id="auth-modal-title">Sign In to MessMate</h3>
+        <button type="button" class="w-8 h-8 rounded-full hover:bg-surface-container-low flex items-center justify-center text-outline" onclick="authController.closeModal()">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <form onsubmit="event.preventDefault(); authController.submit();" class="flex flex-col gap-2.5">
+        <input type="email" id="auth-email" required placeholder="Email" class="w-full bg-surface-container-low rounded-xl px-3.5 py-2.5 text-[14px] text-on-surface border border-outline-variant/60"/>
+        <input type="password" id="auth-password" required minlength="6" placeholder="Password" class="w-full bg-surface-container-low rounded-xl px-3.5 py-2.5 text-[14px] text-on-surface border border-outline-variant/60"/>
+        <div id="auth-register-fields" class="hidden grid grid-cols-2 gap-2">
+          <input type="number" id="auth-birth-year" min="1920" max="2008" placeholder="Birth Year" class="w-full bg-surface-container-low rounded-xl px-3.5 py-2.5 text-[14px] text-on-surface border border-outline-variant/60"/>
+          <select id="auth-sex" class="w-full bg-surface-container-low rounded-xl px-3.5 py-2.5 text-[14px] text-on-surface border border-outline-variant/60">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-full bg-primary text-on-primary text-[14px] font-semibold mt-1">Sign In</button>
+        <button type="button" id="auth-demo-btn" class="w-full py-2.5 rounded-full bg-surface-container-low text-on-surface text-[13px] font-medium" onclick="authController.loginDemo()">Try Demo Account</button>
+        <button type="button" id="auth-toggle-mode" class="text-[13px] text-primary font-medium pt-1" onclick="authController.toggleMode()">Need an account? Register</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Change Dish Name -->
+  <div id="modal-edit-dish" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl p-4 flex flex-col gap-3 max-h-[85vh]">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[18px] font-semibold text-on-surface">Change Dish</h3>
+        <button type="button" class="w-8 h-8 rounded-full hover:bg-surface-container-low flex items-center justify-center text-outline" onclick="reviewController.closeEditDishModal()">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <form onsubmit="event.preventDefault(); reviewController.searchCatalogFoods();" class="flex gap-2">
+        <input type="text" id="edit-dish-search-input" oninput="reviewController.debouncedSearchCatalogFoods()" placeholder="Search or type dish name..." class="flex-1 bg-surface-container-low rounded-xl px-3.5 py-2.5 text-[14px] text-on-surface border border-outline-variant/60 focus:outline-none focus:border-primary"/>
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-surface-container-low text-on-surface text-[13px] font-medium">Search</button>
+      </form>
+      <div id="edit-dish-results" class="flex-1 overflow-y-auto space-y-1.5 max-h-[240px]"></div>
+      <button type="button" onclick="reviewController.applyCustomDishLabel()" class="w-full py-2.5 rounded-full bg-primary text-on-primary text-[14px] font-semibold">Use Typed Name</button>
+    </div>
+  </div>
+
+  <!-- Modal 6: Edit Bowl -->
+  <div id="modal-edit-vessel" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl p-4 flex flex-col gap-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[18px] font-semibold text-on-surface">Edit Bowl</h3>
+        <button type="button" class="w-8 h-8 rounded-full hover:bg-surface-container-low flex items-center justify-center text-outline" onclick="vesselsController.closeEditModal()">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <form onsubmit="event.preventDefault(); vesselsController.submitEditVessel();" class="flex flex-col gap-3">
+        <input type="hidden" id="edit-vessel-id"/>
+        <div>
+          <label class="text-[12px] text-on-surface-variant block mb-1">Name</label>
+          <input type="text" id="edit-vessel-name" required class="w-full bg-surface-container-low rounded-xl p-2.5 text-on-surface border border-outline-variant/60 text-[14px]"/>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1">Shape</label>
+            <select id="edit-vessel-topology" class="w-full bg-surface-container-low rounded-xl p-2.5 text-on-surface border border-outline-variant/60 text-[13px]">
+              <option value="parabolic_bowl">Deep Bowl</option>
+              <option value="conical_frustum">Tapered Bowl</option>
+              <option value="cylindrical">Glass / Mug</option>
+              <option value="shallow_plate">Plate</option>
+              <option value="multi_compartment_thali">Thali Plate</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1">Label (optional)</label>
+            <input type="text" id="edit-vessel-code" class="w-full bg-surface-container-low rounded-xl p-2.5 text-on-surface border border-outline-variant/60 text-[14px]"/>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1">Width (cm)</label>
+            <input type="number" step="0.1" min="1" max="60" id="edit-vessel-rim" required class="w-full bg-surface-container-low rounded-xl p-2.5 text-on-surface border border-outline-variant/60 text-[14px] tabular-nums"/>
+          </div>
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1">Base (cm, optional)</label>
+            <input type="number" step="0.1" min="0.1" max="60" id="edit-vessel-base" class="w-full bg-surface-container-low rounded-xl p-2.5 text-on-surface border border-outline-variant/60 text-[14px] tabular-nums"/>
+          </div>
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1">Depth (cm)</label>
+            <input type="number" step="0.1" min="0.5" max="40" id="edit-vessel-depth" oninput="if(this.value){var c=document.getElementById('edit-vessel-capacity');if(c)c.value='';}" class="w-full bg-surface-container-low rounded-xl p-2.5 text-on-surface border border-outline-variant/60 text-[14px] tabular-nums"/>
+          </div>
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1">Or Known Volume (ml)</label>
+            <input type="number" step="5" min="10" max="10000" id="edit-vessel-capacity" oninput="if(this.value){var d=document.getElementById('edit-vessel-depth');if(d)d.value='';}" placeholder="calculates depth" class="w-full bg-surface-container-low rounded-xl p-2.5 text-on-surface border border-outline-variant/60 text-[14px] tabular-nums"/>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="vesselsController.deleteEditingVessel()" class="py-2.5 rounded-full bg-error-container text-on-error-container font-semibold text-[14px]">Delete</button>
+          <button type="submit" class="py-2.5 rounded-full bg-primary text-on-primary font-semibold text-[14px]">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 7: Bowl Measurement Summary -->
+  <div id="modal-calibration-result" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl p-4 flex flex-col gap-3.5">
+      <div class="flex items-center justify-between">
+        <h3 id="calib-res-title" class="text-[18px] font-semibold text-on-surface">Bowl Updated</h3>
+        <button type="button" class="w-8 h-8 rounded-full hover:bg-surface-container-low flex items-center justify-center text-outline" onclick="vesselsController.closeCalibrationResult()">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <p id="calib-res-subtitle" class="text-[13px] text-on-surface-variant"></p>
+      <div class="grid grid-cols-3 gap-2 tabular-nums">
+        <div class="p-2.5 rounded-xl bg-surface-container-low">
+          <span class="text-[11px] text-outline block">Width</span>
+          <span id="calib-res-rim" class="text-[15px] font-semibold text-on-surface">--</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-surface-container-low">
+          <span class="text-[11px] text-outline block">Depth</span>
+          <span id="calib-res-depth" class="text-[15px] font-semibold text-on-surface">--</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-surface-container-low">
+          <span class="text-[11px] text-primary block">Volume</span>
+          <span id="calib-res-vol" class="text-[15px] font-semibold text-primary">--</span>
+        </div>
+      </div>
+      <p id="calib-res-note" class="text-[12px] text-on-surface-variant bg-surface-container-low rounded-xl p-3"></p>
+      <div class="flex flex-col gap-2">
+        <button type="button" id="calib-res-primary-btn" class="w-full py-3 rounded-full bg-primary text-on-primary font-semibold text-[14px]">Done</button>
+        <button type="button" id="calib-res-edit-btn" class="w-full py-2.5 rounded-full bg-surface-container-low text-on-surface font-medium text-[13px]">Adjust Depth or Known Volume (ml)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 8: Kitchen Scale Weight -->
+  <div id="modal-scale-sync" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl p-5 flex flex-col gap-3.5">
+      <div>
+        <h3 class="text-[18px] font-semibold text-on-surface">Kitchen Scale Weight</h3>
+        <p class="text-[13px] text-on-surface-variant mt-1">Enter the weight from your scale to replace the estimate.</p>
+      </div>
+      <div class="flex flex-col gap-2.5">
+        <div>
+          <label class="text-[12px] text-on-surface-variant block mb-1" for="scale-item-select">Dish</label>
+          <select id="scale-item-select" class="w-full rounded-xl border border-outline-variant/60 bg-surface-container-low px-3 py-2.5 text-[14px]"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1" for="scale-gross-input">Scale weight (g)</label>
+            <input id="scale-gross-input" type="number" min="1" step="0.1" inputmode="decimal" class="w-full rounded-xl border border-outline-variant/60 bg-surface-container-low px-3 py-2.5 text-[14px] tabular-nums" placeholder="e.g. 240">
+          </div>
+          <div>
+            <label class="text-[12px] text-on-surface-variant block mb-1" for="scale-tare-input">Empty bowl (g)</label>
+            <input id="scale-tare-input" type="number" min="0" step="0.1" inputmode="decimal" value="0" class="w-full rounded-xl border border-outline-variant/60 bg-surface-container-low px-3 py-2.5 text-[14px] tabular-nums">
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button class="py-2.5 rounded-full bg-surface-container-low text-on-surface text-[14px] font-medium" onclick="reviewController.closeScaleSyncModal()">Cancel</button>
+        <button class="py-2.5 rounded-full bg-primary text-on-primary text-[14px] font-semibold" onclick="reviewController.applyScaleSync()">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 9: In-App Confirmation Dialog -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl p-5 flex flex-col gap-4">
+      <div class="space-y-1.5">
+        <h3 id="confirm-modal-title" class="text-[18px] font-semibold text-on-surface">Confirm Action</h3>
+        <p id="confirm-modal-message" class="text-[13px] text-on-surface-variant leading-relaxed"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="confirm-modal-cancel" type="button" class="py-2.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface text-[14px] font-medium">Cancel</button>
+        <button id="confirm-modal-ok" type="button" class="py-2.5 rounded-full bg-error-container text-on-error-container text-[14px] font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback Toast -->
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-inverse-surface text-inverse-on-surface px-4 py-2 rounded-full text-[13px] font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-200 text-center max-w-[90%]">
+    Notification
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
